@@ -1,0 +1,862 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Check Vehicle Theft Status</title>
+
+
+    <style>
+        /* =========================
+           RESET
+        ========================= */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+
+        /* =========================
+           BODY
+        ========================= */
+
+                body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(135deg, #061b38 0%, #0a2d55 50%, #031226 100%);
+        }
+
+
+
+        /* =========================
+           MAIN CONTAINER
+        ========================= */
+
+        .container {
+
+            width: 100%;
+
+            max-width: 620px;
+
+            background: #ffffff;
+
+            padding: 45px 40px;
+
+            border-radius: 20px;
+
+            text-align: center;
+
+            border: 1px solid #e2e8f0;
+
+            box-shadow:
+                0 15px 45px rgba(0, 0, 0, 0.20);
+        }
+
+
+        /* =========================
+           PAGE ICON
+        ========================= */
+
+        .page-icon {
+
+            width: 68px;
+
+            height: 68px;
+
+            margin: 0 auto 22px;
+
+            border-radius: 16px;
+
+            background:
+                linear-gradient(135deg,
+                    #1769d2,
+                    #0f56b0);
+
+            color: white;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 30px;
+
+            font-weight: bold;
+
+            box-shadow:
+                0 8px 20px rgba(23, 105, 210, 0.25);
+        }
+
+
+        /* =========================
+           TITLE
+        ========================= */
+
+        h1 {
+
+            color: #172b4d;
+
+            font-size: 28px;
+
+            font-weight: 700;
+
+            margin-bottom: 12px;
+        }
+
+
+        /* =========================
+           DESCRIPTION
+        ========================= */
+
+        .description {
+
+            color: #64748b;
+
+            font-size: 14px;
+
+            line-height: 1.7;
+
+            max-width: 480px;
+
+            margin: 0 auto 30px;
+        }
+
+
+        /* =========================
+           SEARCH FORM
+        ========================= */
+
+        .search-form {
+
+            width: 100%;
+
+            max-width: 480px;
+
+            margin: 0 auto;
+        }
+
+
+        /* =========================
+           LABEL
+        ========================= */
+
+        .input-label {
+
+            display: block;
+
+            text-align: left;
+
+            margin-bottom: 8px;
+
+            color: #334155;
+
+            font-size: 13px;
+
+            font-weight: 600;
+        }
+
+
+        /* =========================
+           INPUT
+        ========================= */
+
+        input {
+
+            width: 100%;
+
+            padding: 14px 16px;
+
+            border: 1px solid #cbd5e1;
+
+            border-radius: 9px;
+
+            background: #f8fafc;
+
+            color: #172b4d;
+
+            font-size: 15px;
+
+            text-align: center;
+
+            text-transform: uppercase;
+
+            outline: none;
+
+            transition: all 0.25s ease;
+        }
+
+
+        input:focus {
+
+            background: #ffffff;
+
+            border-color: #1769d2;
+
+            box-shadow:
+                0 0 0 3px rgba(23, 105, 210, 0.10);
+        }
+
+
+        input::placeholder {
+
+            color: #94a3b8;
+        }
+
+
+        /* =========================
+           SEARCH BUTTON
+        ========================= */
+
+        .search-btn {
+
+            width: 100%;
+
+            margin-top: 15px;
+
+            padding: 14px 25px;
+
+            border: none;
+
+            border-radius: 9px;
+
+            background:
+                linear-gradient(135deg,
+                    #1769d2,
+                    #0f56b0);
+
+            color: white;
+
+            font-size: 14px;
+
+            font-weight: 600;
+
+            cursor: pointer;
+
+            transition: all 0.25s ease;
+
+            box-shadow:
+                0 5px 15px rgba(23, 105, 210, 0.22);
+        }
+
+
+        .search-btn:hover {
+
+            transform: translateY(-2px);
+
+            box-shadow:
+                0 8px 20px rgba(23, 105, 210, 0.30);
+        }
+
+
+        /* =========================
+           RESULT CARD
+        ========================= */
+
+        .result {
+
+            margin: 30px auto 0;
+
+            width: 100%;
+
+            max-width: 480px;
+
+            padding: 28px 25px;
+
+            border-radius: 14px;
+
+            text-align: center;
+
+            color: white;
+
+            border: none;
+
+            box-shadow:
+                0 8px 25px rgba(0, 0, 0, 0.12);
+
+            animation:
+                resultAppear 0.35s ease;
+        }
+
+
+        /* =========================
+           RESULT HEADING
+        ========================= */
+
+        .result h2 {
+
+            color: white;
+
+            font-size: 19px;
+
+            font-weight: 700;
+
+            margin-bottom: 18px;
+        }
+
+
+        /* =========================
+           RESULT TEXT
+        ========================= */
+
+        .result p {
+
+            color: white;
+
+            font-size: 14px;
+
+            line-height: 1.7;
+
+            margin: 7px 0;
+        }
+
+
+        .result strong {
+
+            color: white;
+        }
+
+
+        /* =========================
+           STOLEN
+        ========================= */
+
+        .result.stolen {
+
+            background:
+                linear-gradient(135deg,
+                    #dc2626,
+                    #991b1b);
+        }
+
+
+        /* =========================
+           RECOVERED
+        ========================= */
+
+        .result.recovered {
+
+            background:
+                linear-gradient(135deg,
+                    #16a34a,
+                    #166534);
+        }
+
+
+        /* =========================
+           REJECTED
+        ========================= */
+
+        .result.rejected {
+
+            background:
+                linear-gradient(135deg,
+                    #ea580c,
+                    #9a3412);
+        }
+
+
+        /* =========================
+           NOT FOUND
+        ========================= */
+
+        .result.not-found {
+
+            background:
+                linear-gradient(135deg,
+                    #475569,
+                    #1e293b);
+        }
+
+
+        /* =========================
+           RESULT ANIMATION
+        ========================= */
+
+        @keyframes resultAppear {
+
+            from {
+
+                opacity: 0;
+
+                transform:
+                    translateY(10px);
+            }
+
+            to {
+
+                opacity: 1;
+
+                transform:
+                    translateY(0);
+            }
+        }
+
+
+        /* =========================
+           BACK LINK
+        ========================= */
+
+        .back-link {
+
+            display: inline-block;
+
+            margin-top: 28px;
+
+            color: #1769d2;
+
+            text-decoration: none;
+
+            font-size: 13px;
+
+            font-weight: 600;
+
+            transition: 0.2s;
+        }
+
+
+        .back-link:hover {
+
+            color: #0f56b0;
+
+            text-decoration: underline;
+        }
+
+
+        /* =========================
+           MOBILE
+        ========================= */
+
+        @media (max-width: 600px) {
+
+            body {
+
+                padding: 20px;
+            }
+
+
+            .container {
+
+                padding: 35px 20px;
+
+                border-radius: 16px;
+            }
+
+
+            .page-icon {
+
+                width: 60px;
+
+                height: 60px;
+
+                font-size: 26px;
+            }
+
+
+            h1 {
+
+                font-size: 23px;
+            }
+
+
+            .description {
+
+                font-size: 13px;
+            }
+
+
+            .result {
+
+                padding: 22px 18px;
+            }
+
+
+            .result h2 {
+
+                font-size: 17px;
+            }
+
+
+            .result p {
+
+                font-size: 13px;
+            }
+        }
+    
+        /* =========================
+           NAVBAR
+        ========================= */
+
+        .navbar {
+            height: 76px;
+            background: rgba(4, 18, 38, 0.96);
+            display: flex;
+            align-items: center;
+            padding: 0 3%;
+            position: relative;
+            z-index: 10;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.18);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .logo img {
+            width: 380px;
+            height: 180px;
+            object-fit: contain;
+            object-position: left center;
+            filter: brightness(0) invert(1);
+        }
+
+        .nav-links {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: #dce9f6;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: 0.25s;
+        }
+
+        .nav-links a:hover {
+            color: #38a8ff;
+        }
+
+        /* LOGIN */
+        .login-btn {
+            border: 1px solid #4daeff;
+            padding: 10px 21px;
+            border-radius: 7px;
+            color: white !important;
+        }
+
+        .login-btn:hover {
+            background: rgba(56, 168, 255, 0.12);
+        }
+
+        /* REGISTER */
+        .register-btn {
+            background: linear-gradient(135deg, #087df5, #0067d9);
+            padding: 11px 22px;
+            border-radius: 7px;
+            color: white !important;
+            box-shadow: 0 5px 15px rgba(8, 125, 245, 0.25);
+        }
+
+        .register-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(8, 125, 245, 0.35);
+        }
+        
+        @media (max-width: 1050px) {
+            .nav-links {
+                gap: 17px;
+            }
+        }
+        
+        @media (max-width: 750px) {
+            .navbar {
+                height: auto;
+                padding: 15px 5%;
+            }
+            .logo img {
+                width: 165px;
+            }
+            .nav-links {
+                display: none;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    
+    <!-- =========================
+         NAVIGATION
+    ========================= -->
+    <nav class="navbar">
+        <div class="logo">
+            <img src="{% static 'images/logo.png' %}" alt="Stolen Vehicle Portal Logo">
+        </div>
+        <div class="nav-links">
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'about' %}">About Us</a>
+            <a href="{% url 'contact' %}">Contact</a>
+            <a href="{% url 'login' %}" class="login-btn">Login</a>
+            <a href="{% url 'register' %}" class="register-btn">Register</a>
+        </div>
+    </nav>
+    <div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 30px;">
+<!-- =========================
+         MAIN CONTAINER
+    ========================= -->
+
+    <div class="container">
+
+
+        <!-- PAGE ICON -->
+
+        <div class="page-icon">
+
+            ✓
+
+        </div>
+
+
+        <!-- TITLE -->
+
+        <h1>
+
+            Check Vehicle Theft Status
+
+        </h1>
+
+
+        <!-- DESCRIPTION -->
+
+        <p class="description">
+
+            Enter the vehicle registration number below
+            to check whether the vehicle has an active
+            theft report.
+
+        </p>
+
+
+        <!-- =========================
+             SEARCH FORM
+        ========================= -->
+
+        <form method="post" class="search-form">
+
+            {% csrf_token %}
+
+
+            <label class="input-label" for="registration_number">
+
+                Vehicle Registration Number
+
+            </label>
+
+
+            <input type="text" id="registration_number" name="registration_number" placeholder="KL 01 AB 1234"
+                value="{{ registration_number }}" required>
+
+
+            <button type="submit" class="search-btn">
+
+                Search Vehicle
+
+            </button>
+
+        </form>
+
+
+        <!-- =========================
+             STOLEN RESULT
+        ========================= -->
+
+        {% if result == "stolen" %}
+
+        <div class="result stolen">
+
+            <h2>
+
+                ⚠ VEHICLE REPORTED STOLEN
+
+            </h2>
+
+
+            <p>
+
+                <strong>
+                    Registration Number:
+                </strong>
+
+                {{ registration_number }}
+
+            </p>
+
+
+            <p>
+
+                <strong>
+                    Status:
+                </strong>
+
+                {{ report_status }}
+
+            </p>
+
+
+            <p>
+
+                This vehicle has an active
+                stolen vehicle report.
+
+            </p>
+
+        </div>
+
+
+        <!-- =========================
+             RECOVERED RESULT
+        ========================= -->
+
+        {% elif result == "recovered" %}
+
+        <div class="result recovered">
+
+            <h2>
+
+                ✓ VEHICLE RECOVERED
+
+            </h2>
+
+
+            <p>
+
+                <strong>
+                    Registration Number:
+                </strong>
+
+                {{ registration_number }}
+
+            </p>
+
+
+            <p>
+
+                <strong>
+                    Status:
+                </strong>
+
+                Recovered
+
+            </p>
+
+
+            <p>
+
+                This vehicle was previously reported
+                stolen and has been marked as recovered.
+
+            </p>
+
+        </div>
+
+
+        <!-- =========================
+             REJECTED RESULT
+        ========================= -->
+
+        {% elif result == "rejected" %}
+
+        <div class="result rejected">
+
+            <h2>
+
+                NO ACTIVE THEFT REPORT
+
+            </h2>
+
+
+            <p>
+
+                <strong>
+                    Registration Number:
+                </strong>
+
+                {{ registration_number }}
+
+            </p>
+
+
+            <p>
+
+                The previous theft report for this
+                vehicle was rejected.
+
+            </p>
+
+        </div>
+
+
+        <!-- =========================
+             NOT FOUND RESULT
+        ========================= -->
+
+        {% elif result == "not_found" %}
+
+        <div class="result not-found">
+
+            <h2>
+
+                NO THEFT REPORT FOUND
+
+            </h2>
+
+
+            <p>
+
+                <strong>
+                    Registration Number:
+                </strong>
+
+                {{ registration_number }}
+
+            </p>
+
+
+            <p>
+
+                No stolen vehicle report was found
+                for this registration number.
+
+            </p>
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- =========================
+             BACK TO LOGIN
+        ========================= -->
+
+        <a href="{% url 'home' %}" class="back-link">
+            ← Back to Homepage
+        </a>
+
+
+    </div>
+
+
+    </div>
+</body>
+
+</html>

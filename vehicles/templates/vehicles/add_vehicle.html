@@ -1,0 +1,807 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Vehicle - Stolen Vehicle Portal</title>
+
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+
+        body {
+            background: #f4f7fb;
+            min-height: 100vh;
+            display: flex;
+        }
+
+
+        select {
+            text-transform: uppercase;
+        }
+
+
+        /* =========================
+           SIDEBAR
+        ========================= */
+
+        .sidebar {
+            width: 235px;
+            min-height: 100vh;
+            background: #071d38;
+            color: white;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+        }
+
+
+        .logo {
+            height: 75px;
+            display: flex;
+            align-items: center;
+            padding: 0 22px;
+            font-size: 17px;
+            font-weight: 700;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+
+        .user-box {
+            padding: 20px 22px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+
+        .user-role {
+            font-size: 12px;
+            color: #9fb2ca;
+            margin-top: 5px;
+        }
+
+
+        .menu {
+            padding: 15px 10px;
+        }
+
+
+        .menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 13px;
+            margin-bottom: 5px;
+            color: #d7e2f0;
+            text-decoration: none;
+            border-radius: 7px;
+            font-size: 13px;
+            transition: 0.3s;
+        }
+
+
+        .menu a:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+        }
+
+
+        .menu a.active {
+            background: #1769d2;
+            color: white;
+        }
+
+
+        .menu-icon {
+            width: 20px;
+            text-align: center;
+        }
+
+
+        /* =========================
+           MAIN CONTENT
+        ========================= */
+
+        .main {
+            margin-left: 235px;
+            width: calc(100% - 235px);
+            min-height: 100vh;
+        }
+
+
+        .topbar {
+            height: 70px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 35px;
+            border-bottom: 1px solid #e5eaf0;
+        }
+
+
+        .topbar h1 {
+            color: #172b4d;
+            font-size: 21px;
+        }
+
+
+        .back-btn {
+            text-decoration: none;
+            color: #1769d2;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+
+        .back-btn:hover {
+            color: #0f56b0;
+        }
+
+
+        .content {
+            padding: 30px 35px;
+        }
+
+
+        /* =========================
+           FORM CARD
+        ========================= */
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(15, 35, 60, 0.06);
+            max-width: 950px;
+            margin: 0 auto;
+        }
+
+
+        .card-header {
+            margin-bottom: 25px;
+        }
+
+
+        .card-header h2 {
+            color: #172b4d;
+            font-size: 20px;
+            margin-bottom: 7px;
+        }
+
+
+        .card-header p {
+            color: #718096;
+            font-size: 13px;
+        }
+
+
+        /* =========================
+           FORM
+        ========================= */
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 7px;
+        }
+
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #d5dce5;
+            border-radius: 7px;
+            outline: none;
+            font-size: 13px;
+            color: #1e293b;
+            background: white;
+            transition: 0.25s;
+        }
+
+
+        input:focus,
+        select:focus {
+            border-color: #1769d2;
+            box-shadow: 0 0 0 3px rgba(23, 105, 210, 0.10);
+        }
+
+
+        /* UPPERCASE VEHICLE FIELDS */
+
+        #id_registration_number,
+        #id_make,
+        #id_model,
+        #id_color,
+        #id_chassis_number,
+        #id_engine_number {
+            text-transform: uppercase;
+        }
+
+
+        .help-text {
+            margin-top: 6px;
+            color: #8a97a8;
+            font-size: 11px;
+        }
+
+
+        /* =========================
+           ERRORS
+        ========================= */
+
+        .errorlist {
+            list-style: none;
+            padding: 0;
+            margin-top: 5px;
+            color: #dc2626;
+            font-size: 12px;
+        }
+
+
+        /* =========================
+           BUTTON AREA
+        ========================= */
+
+        .buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #edf0f4;
+        }
+
+
+        /* =========================
+           COMMON BUTTON
+        ========================= */
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.25s ease;
+        }
+
+
+        /* =========================
+           RESET BUTTON
+        ========================= */
+
+        .reset-btn {
+            background: #ffffff;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+            padding: 12px 24px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+
+        .reset-btn:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+            color: #1e293b;
+            transform: translateY(-1px);
+        }
+
+
+        .reset-btn:active {
+            transform: translateY(0);
+        }
+
+
+        /* =========================
+           SAVE VEHICLE BUTTON
+        ========================= */
+
+        .save-btn {
+            background: #1769d2;
+            color: white;
+            border: 1px solid #1769d2;
+            padding: 12px 26px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 3px 8px rgba(23, 105, 210, 0.18);
+        }
+
+
+        .save-btn:hover {
+            background: #0f56b0;
+            border-color: #0f56b0;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(23, 105, 210, 0.25);
+        }
+
+
+        .save-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 5px rgba(23, 105, 210, 0.18);
+        }
+
+
+        /* =========================
+           MOBILE
+        ========================= */
+
+        @media (max-width: 850px) {
+
+            .sidebar {
+                width: 200px;
+            }
+
+
+            .main {
+                margin-left: 200px;
+                width: calc(100% - 200px);
+            }
+
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+
+            .form-group.full {
+                grid-column: auto;
+            }
+
+        }
+
+
+        @media (max-width: 650px) {
+
+            .sidebar {
+                display: none;
+            }
+
+
+            .main {
+                margin-left: 0;
+                width: 100%;
+            }
+
+
+            .content {
+                padding: 20px;
+            }
+
+
+            .topbar {
+                padding: 0 20px;
+            }
+
+
+            .buttons {
+                justify-content: stretch;
+            }
+
+
+            .reset-btn,
+            .save-btn {
+                flex: 1;
+            }
+
+        }
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =========================
+         SIDEBAR
+    ========================= -->
+
+    <div class="sidebar">
+
+
+        <div class="logo">
+
+            Stolen Vehicle Portal
+
+        </div>
+
+
+        <div class="user-box">
+
+
+            <div class="user-name">
+
+                {{ request.user.first_name }}
+                {{ request.user.last_name }}
+
+            </div>
+
+
+            <div class="user-role">
+
+                Vehicle Owner
+
+            </div>
+
+
+        </div>
+
+
+        <div class="menu">
+
+
+            <a href="{% url 'user_dashboard' %}">
+
+                <span class="menu-icon">
+                    ▣
+                </span>
+
+                Dashboard
+
+            </a>
+
+
+            <a href="#">
+
+                <span class="menu-icon">
+                    👤
+                </span>
+
+                My Profile
+
+            </a>
+
+
+            <a href="{% url 'my_vehicles' %}" class="active">
+
+                <span class="menu-icon">
+                    🚗
+                </span>
+
+                My Vehicles
+
+            </a>
+
+
+            <a href="{% url 'report_vehicle' %}">
+
+                <span class="menu-icon">
+                    ⚠
+                </span>
+
+                Report Stolen Vehicle
+
+            </a>
+
+
+            <a href="{% url 'my_reports' %}">
+
+                <span class="menu-icon">
+                    ▤
+                </span>
+
+                My Reports
+
+            </a>
+
+
+            <a href="{% url 'user_dashboard' %}">
+
+                <span class="menu-icon">
+                    🔔
+                </span>
+
+                Notifications
+
+            </a>
+
+
+            <a href="{% url 'logout' %}">
+
+                <span class="menu-icon">
+                    ↪
+                </span>
+
+                Logout
+
+            </a>
+
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =========================
+         MAIN CONTENT
+    ========================= -->
+
+    <div class="main">
+
+
+        <!-- TOP BAR -->
+
+        <div class="topbar">
+
+
+            <h1>
+                Add New Vehicle
+            </h1>
+
+
+            <a href="{% url 'my_vehicles' %}" class="back-btn">
+
+                ← Back to My Vehicles
+
+            </a>
+
+
+        </div>
+
+
+
+        <!-- CONTENT -->
+
+        <div class="content">
+
+
+            <div class="card">
+
+
+                <!-- CARD HEADER -->
+
+                <div class="card-header">
+
+                    <h2>
+                        Enter Your Vehicle Details
+                    </h2>
+
+                    <p>
+                        Add your vehicle information to manage it
+                        from your account.
+                    </p>
+
+                </div>
+
+
+
+                <!-- FORM -->
+
+                <form method="post">
+
+                    {% csrf_token %}
+
+
+                    <!-- NON FIELD ERRORS -->
+
+                    {% if form.non_field_errors %}
+
+                    <div class="errorlist">
+
+                        {{ form.non_field_errors }}
+
+                    </div>
+
+                    {% endif %}
+
+
+
+                    <div class="form-grid">
+
+
+                        <!-- REGISTRATION NUMBER -->
+
+                        <div class="form-group">
+
+                            <label for="{{ form.registration_number.id_for_label }}">
+                                Registration Number
+                            </label>
+
+                            {{ form.registration_number }}
+
+                            {{ form.registration_number.errors }}
+
+                        </div>
+
+
+
+                        <!-- VEHICLE TYPE -->
+
+                        <div class="form-group">
+
+                            <label for="{{ form.vehicle_type.id_for_label }}">
+                                Vehicle Type
+                            </label>
+
+                            {{ form.vehicle_type }}
+
+                            {{ form.vehicle_type.errors }}
+
+                        </div>
+
+
+
+                        <!-- MANUFACTURER / MAKE -->
+
+                        <div class="form-group">
+
+                            <label for="{{ form.make.id_for_label }}">
+                                Manufacturer / Make
+                            </label>
+
+                            {{ form.make }}
+
+                            {{ form.make.errors }}
+
+                        </div>
+
+
+
+                        <!-- MODEL -->
+
+                        <div class="form-group">
+
+                            <label for="{{ form.model.id_for_label }}">
+                                Model
+                            </label>
+
+                            {{ form.model }}
+
+                            {{ form.model.errors }}
+
+                        </div>
+
+
+
+                        <!-- COLOR -->
+
+                        <div class="form-group">
+
+                            <label for="{{ form.color.id_for_label }}">
+                                Color
+                            </label>
+
+                            {{ form.color }}
+
+                            {{ form.color.errors }}
+
+                        </div>
+
+
+
+                        <!-- YEAR -->
+
+                        <div class="form-group">
+
+                            <label for="{{ form.year.id_for_label }}">
+                                Year of Manufacture
+                            </label>
+
+                            {{ form.year }}
+
+                            {{ form.year.errors }}
+
+                        </div>
+
+
+
+                        <!-- CHASSIS NUMBER -->
+
+                        <div class="form-group">
+
+                            <label for="{{ form.chassis_number.id_for_label }}">
+                                Chassis Number
+                            </label>
+
+                            {{ form.chassis_number }}
+
+                            {{ form.chassis_number.errors }}
+
+                        </div>
+
+
+
+                        <!-- ENGINE NUMBER -->
+
+                        <div class="form-group">
+
+                            <label for="{{ form.engine_number.id_for_label }}">
+                                Engine Number
+                            </label>
+
+                            {{ form.engine_number }}
+
+                            {{ form.engine_number.errors }}
+
+                        </div>
+
+
+                    </div>
+
+
+
+                    <!-- BUTTONS -->
+
+                    <div class="buttons">
+
+
+                        <button type="reset" class="reset-btn">
+
+                            Reset
+
+                        </button>
+
+
+                        <button type="submit" class="save-btn">
+
+                            Save Vehicle
+
+                        </button>
+
+
+                    </div>
+
+
+                </form>
+
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+</body>
+
+</html>

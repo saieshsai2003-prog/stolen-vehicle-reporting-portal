@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Officer - Admin</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f0f2f5;
+            color: #1f2937;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* ======= SIDEBAR ======= */
+        .sidebar {
+            width: 260px; min-height: 100vh; background: #111827;
+            display: flex; flex-direction: column;
+            position: fixed; top: 0; left: 0; bottom: 0; z-index: 100;
+        }
+        .sidebar-logo { padding: 28px 24px 20px; border-bottom: 1px solid #1f2937; }
+        .sidebar-logo h2 { font-size: 20px; font-weight: 800; color: white; display: flex; align-items: center; gap: 10px; }
+        .sidebar-logo p { color: #6b7280; font-size: 12px; margin-top: 4px; padding-left: 34px; }
+        .sidebar-nav { flex: 1; padding: 20px 14px; display: flex; flex-direction: column; gap: 6px; }
+        .nav-label { font-size: 10px; font-weight: 700; color: #4b5563; text-transform: uppercase; letter-spacing: 1px; padding: 10px 10px 6px; }
+        .nav-item {
+            display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+            border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px;
+            color: #9ca3af; transition: all 0.2s ease;
+        }
+        .nav-item:hover { background: #1f2937; color: white; }
+        .nav-item.active { background: #1d4ed8; color: white; }
+        .nav-item .icon { font-size: 17px; width: 22px; text-align: center; }
+        .sidebar-footer { padding: 16px 14px; border-top: 1px solid #1f2937; }
+        .logout-link {
+            display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+            border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px;
+            color: #f87171; transition: all 0.2s ease;
+        }
+        .logout-link:hover { background: #450a0a; color: #fca5a5; }
+
+        /* ======= MAIN ======= */
+        .main { margin-left: 260px; flex: 1; display: flex; flex-direction: column; }
+        .topbar {
+            background: white; padding: 18px 35px;
+            display: flex; align-items: center; border-bottom: 1px solid #e5e7eb;
+            position: sticky; top: 0; z-index: 50;
+        }
+        .topbar h1 { font-size: 24px; font-weight: 800; color: #111827; }
+        .content { padding: 40px 35px; display: flex; justify-content: center; }
+
+        /* ======= FORM CARD ======= */
+        .card {
+            background: white; border-radius: 16px; padding: 40px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.07); border: 1px solid #f3f4f6;
+            width: 100%; max-width: 480px;
+        }
+        .card-title { font-size: 22px; font-weight: 800; color: #111827; margin-bottom: 25px; text-align: center; }
+        .error-message {
+            background: #fee2e2; color: #991b1b; padding: 12px 15px; border-radius: 8px;
+            margin-bottom: 20px; font-size: 14px; font-weight: 500;
+            border: 1px solid #f87171; text-align: center;
+        }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px; }
+        .form-group input {
+            width: 100%; padding: 12px 15px; border-radius: 8px; border: 1px solid #d1d5db;
+            background: #f9fafb; font-size: 15px; color: #111827; transition: all 0.3s ease;
+        }
+        .form-group input:focus { outline: none; border-color: #3b82f6; background: white; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+        .btn-primary {
+            width: 100%; background: #4f46e5; color: white; border: none;
+            padding: 14px; border-radius: 8px; font-weight: 600; font-size: 16px;
+            cursor: pointer; transition: all 0.2s ease; margin-top: 10px;
+        }
+        .btn-primary:hover { background: #4338ca; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(79,70,229,0.3); }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <h2>🛡️ Admin Portal</h2>
+            <p>Stolen Vehicle System</p>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-label">Overview</div>
+            <a href="{% url 'admin_dashboard' %}" class="nav-item">
+                <span class="icon">📊</span> Dashboard
+            </a>
+            <div class="nav-label" style="margin-top:8px;">Reports</div>
+            <a href="{% url 'admin_reports' %}" class="nav-item">
+                <span class="icon">📋</span> View All Reports
+            </a>
+            <div class="nav-label" style="margin-top:8px;">Officers</div>
+            <a href="{% url 'add_officer' %}" class="nav-item active">
+                <span class="icon">➕</span> Add New Officer
+            </a>
+            <a href="{% url 'manage_officers' %}" class="nav-item">
+                <span class="icon">👮</span> Manage Officers
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <a href="{% url 'logout' %}" class="logout-link">
+                <span class="icon">🚪</span> Logout
+            </a>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="topbar">
+            <h1>Add New Officer</h1>
+        </div>
+        <div class="content">
+            <div class="card">
+                <div class="card-title">Create Officer Account</div>
+
+                {% if error %}
+                <div class="error-message">{{ error }}</div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label>Officer Username</label>
+                        <input type="text" name="username" placeholder="Enter username" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" name="password" placeholder="Create a password" required>
+                    </div>
+                    <button type="submit" class="btn-primary">
+                        Create Officer Account
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

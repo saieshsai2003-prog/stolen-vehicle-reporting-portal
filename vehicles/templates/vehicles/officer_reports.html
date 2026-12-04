@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assigned Reports - Officer</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f0f2f5;
+            color: #1f2937;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* ======= SIDEBAR ======= */
+        .sidebar {
+            width: 260px; min-height: 100vh; background: #111827;
+            display: flex; flex-direction: column;
+            position: fixed; top: 0; left: 0; bottom: 0; z-index: 100;
+        }
+        .sidebar-logo { padding: 28px 24px 20px; border-bottom: 1px solid #1f2937; }
+        .sidebar-logo h2 { font-size: 20px; font-weight: 800; color: white; display: flex; align-items: center; gap: 10px; }
+        .sidebar-logo p { color: #6b7280; font-size: 12px; margin-top: 4px; padding-left: 34px; }
+        .sidebar-nav { flex: 1; padding: 20px 14px; display: flex; flex-direction: column; gap: 6px; }
+        .nav-label { font-size: 10px; font-weight: 700; color: #4b5563; text-transform: uppercase; letter-spacing: 1px; padding: 10px 10px 6px; }
+        .nav-item {
+            display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+            border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px;
+            color: #9ca3af; transition: all 0.2s ease;
+        }
+        .nav-item:hover { background: #1f2937; color: white; }
+        .nav-item.active { background: #1d4ed8; color: white; }
+        .nav-item .icon { font-size: 17px; width: 22px; text-align: center; }
+        .sidebar-footer { padding: 16px 14px; border-top: 1px solid #1f2937; }
+        .officer-box { background: #1f2937; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
+        .officer-box small { color: #6b7280; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 4px; }
+        .officer-box span { color: white; font-weight: 700; font-size: 14px; }
+        .logout-link {
+            display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+            border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px;
+            color: #f87171; transition: all 0.2s ease;
+        }
+        .logout-link:hover { background: #450a0a; color: #fca5a5; }
+
+        /* ======= MAIN ======= */
+        .main { margin-left: 260px; flex: 1; display: flex; flex-direction: column; }
+        .topbar {
+            background: white; padding: 18px 35px;
+            display: flex; align-items: center; border-bottom: 1px solid #e5e7eb;
+            position: sticky; top: 0; z-index: 50;
+        }
+        .topbar h1 { font-size: 24px; font-weight: 800; color: #111827; }
+        .content { padding: 30px 35px; }
+
+        /* ======= REPORTS GRID ======= */
+        .reports-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 25px; }
+        .report-card {
+            background: white; border-radius: 16px; overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex; flex-direction: column; border: 1px solid #f3f4f6;
+        }
+        .report-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .report-image-container { width: 100%; height: 200px; background: #e2e8f0; overflow: hidden; position: relative; }
+        .report-image { width: 100%; height: 100%; object-fit: cover; }
+        .no-image { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-weight: 600; font-size: 16px; }
+        .status-badge {
+            position: absolute; top: 15px; right: 15px; padding: 6px 12px;
+            border-radius: 20px; font-size: 12px; font-weight: 700;
+            text-transform: uppercase; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .status-pending { background: #fef08a; color: #854d0e; }
+        .status-under-verification { background: #bfdbfe; color: #1e40af; }
+        .status-verified { background: #fde047; color: #a16207; }
+        .status-recovery-requested { background: #fca5a5; color: #991b1b; }
+        .status-recovered { background: #bbf7d0; color: #166534; }
+        .status-rejected { background: #e5e7eb; color: #374151; }
+        .status-default { background: #e2e8f0; color: #475569; }
+        .report-content { padding: 22px; flex-grow: 1; display: flex; flex-direction: column; }
+        .registration-number { font-size: 20px; font-weight: 800; color: #111827; margin-bottom: 14px; letter-spacing: 0.5px; }
+        .details-grid { display: grid; gap: 10px; margin-bottom: 20px; flex-grow: 1; }
+        .detail-item { display: flex; align-items: flex-start; font-size: 13px; }
+        .detail-label { font-weight: 600; color: #6b7280; width: 110px; flex-shrink: 0; }
+        .detail-value { color: #334155; font-weight: 500; }
+        .report-actions { display: flex; gap: 10px; margin-top: auto; border-top: 1px solid #f3f4f6; padding-top: 18px; }
+        .btn-view {
+            flex: 1; text-align: center; text-decoration: none;
+            background: #3b82f6; color: white; padding: 10px 15px;
+            border-radius: 8px; font-weight: 600; font-size: 14px; transition: all 0.2s ease;
+        }
+        .btn-view:hover { background: #2563eb; }
+        .btn-action {
+            flex: 1; border: none; background: #10b981; color: white;
+            padding: 10px 15px; border-radius: 8px; font-weight: 600;
+            font-size: 14px; cursor: pointer; transition: all 0.2s ease; text-align: center;
+        }
+        .btn-action:hover { background: #059669; }
+        .empty-state {
+            background: white; border-radius: 16px; padding: 60px 20px;
+            text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            grid-column: 1 / -1; border: 1px solid #e5e7eb;
+        }
+        .empty-state-icon { font-size: 54px; margin-bottom: 16px; }
+        .empty-state h2 { color: #111827; margin-bottom: 10px; font-size: 22px; }
+        .empty-state p { color: #6b7280; }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <h2>🛡️ Officer Portal</h2>
+            <p>Stolen Vehicle System</p>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-label">Overview</div>
+            <a href="{% url 'officer_dashboard' %}" class="nav-item">
+                <span class="icon">📊</span> Dashboard
+            </a>
+            <div class="nav-label" style="margin-top:8px;">Reports</div>
+            <a href="{% url 'officer_reports' %}" class="nav-item active">
+                <span class="icon">📋</span> Assigned Reports
+            </a>
+            <div class="nav-label" style="margin-top:8px;">Account</div>
+            <a href="{% url 'officer_profile' %}" class="nav-item">
+                <span class="icon">👤</span> My Profile
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="officer-box">
+                <small>Logged in as</small>
+                <span>{{ user.username }}</span>
+            </div>
+            <a href="{% url 'logout' %}" class="logout-link">
+                <span class="icon">🚪</span> Logout
+            </a>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main">
+        <div class="topbar">
+            <h1>Assigned Reports</h1>
+        </div>
+        <div class="content">
+            <div class="reports-grid">
+                {% if reports %}
+                    {% for report in reports %}
+                    <div class="report-card">
+                        <div class="report-image-container">
+                            {% if report.vehicle_image %}
+                                <img src="{{ report.vehicle_image.url }}" alt="Vehicle Image" class="report-image">
+                            {% else %}
+                                <div class="no-image">No Image Provided</div>
+                            {% endif %}
+                            <div class="status-badge
+                                {% if report.status == 'Pending' %}status-pending
+                                {% elif report.status == 'Under Verification' %}status-under-verification
+                                {% elif report.status == 'Verified' %}status-verified
+                                {% elif report.status == 'Recovery Requested' %}status-recovery-requested
+                                {% elif report.status == 'Recovered' %}status-recovered
+                                {% elif report.status == 'Rejected' %}status-rejected
+                                {% else %}status-default{% endif %}">
+                                {{ report.status }}
+                            </div>
+                        </div>
+                        <div class="report-content">
+                            <div class="registration-number">{{ report.vehicle.registration_number }}</div>
+                            <div class="details-grid">
+                                <div class="detail-item">
+                                    <span class="detail-label">Vehicle:</span>
+                                    <span class="detail-value">{{ report.vehicle.make }} {{ report.vehicle.model }} ({{ report.vehicle.year }})</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Type & Color:</span>
+                                    <span class="detail-value">{{ report.vehicle.vehicle_type }}, {{ report.vehicle.color }}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Reported By:</span>
+                                    <span class="detail-value">{{ report.reported_by.username }}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Theft Date:</span>
+                                    <span class="detail-value">{{ report.theft_date|date:"M d, Y" }}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Location:</span>
+                                    <span class="detail-value">{{ report.theft_location|truncatechars:40 }}</span>
+                                </div>
+                            </div>
+                            <div class="report-actions">
+                                <a href="{% url 'officer_report_detail' report.id %}" class="btn-view">View Details</a>
+                                {% if report.status == "Recovery Requested" %}
+                                    <form method="post" action="{% url 'confirm_recovery' report.id %}" style="flex:1; display:flex;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn-action">Confirm Recovered</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📄</div>
+                        <h2>No Reports Assigned</h2>
+                        <p>There are currently no stolen vehicle reports assigned to you for investigation.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

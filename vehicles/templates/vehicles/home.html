@@ -1,0 +1,1290 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Stolen Vehicle Portal</title>
+
+
+    <style>
+        /* =========================
+           RESET
+        ========================= */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+
+        /* =========================
+           BODY
+        ========================= */
+
+        body {
+            background: #061b38;
+            color: white;
+            overflow-x: hidden;
+        }
+
+
+        /* =========================
+           NAVBAR
+        ========================= */
+
+        .navbar {
+            height: 76px;
+
+            background: rgba(4, 18, 38, 0.96);
+
+            display: flex;
+            align-items: center;
+
+            padding: 0 3%;
+
+            position: relative;
+            z-index: 10;
+
+            border-bottom:
+                1px solid rgba(255, 255, 255, 0.08);
+
+            box-shadow:
+                0 5px 20px rgba(0, 0, 0, 0.18);
+        }
+
+
+        .logo {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .logo img {
+            width: 380px;
+            height: 180px;
+            object-fit: contain;
+            object-position: left center;
+            filter: brightness(0) invert(1);
+        }
+
+
+        .nav-links {
+            margin-left: auto;
+
+            display: flex;
+            align-items: center;
+
+            gap: 30px;
+        }
+
+
+        .nav-links a {
+            color: #dce9f6;
+
+            text-decoration: none;
+
+            font-size: 14px;
+
+            font-weight: 500;
+
+            transition: 0.25s;
+        }
+
+
+        .nav-links a:hover {
+            color: #38a8ff;
+        }
+
+
+        /* LOGIN */
+
+        .login-btn {
+            border: 1px solid #4daeff;
+
+            padding: 10px 21px;
+
+            border-radius: 7px;
+
+            color: white !important;
+        }
+
+
+        .login-btn:hover {
+            background: rgba(56, 168, 255, 0.12);
+        }
+
+
+        /* REGISTER */
+
+        .register-btn {
+            background:
+                linear-gradient(135deg,
+                    #087df5,
+                    #0067d9);
+
+            padding: 11px 22px;
+
+            border-radius: 7px;
+
+            color: white !important;
+
+            box-shadow:
+                0 5px 15px rgba(8, 125, 245, 0.25);
+        }
+
+
+        .register-btn:hover {
+            transform: translateY(-1px);
+
+            box-shadow:
+                0 8px 20px rgba(8, 125, 245, 0.35);
+        }
+
+
+        /* =========================
+           HERO
+        ========================= */
+
+        .hero {
+
+            min-height: 590px;
+
+            position: relative;
+
+            display: flex;
+
+            align-items: center;
+
+            padding: 70px 7%;
+
+            overflow: hidden;
+
+
+            background-image: linear-gradient(90deg,
+                rgba(3, 14, 31, 0.98) 0%,
+                rgba(3, 18, 39, 0.94) 35%,
+                rgba(3, 18, 39, 0.68) 58%,
+                rgba(3, 18, 39, 0.28) 100%),
+
+            url("{% static 'images/hero-car.jpg' %}");
+
+            background-size: cover;
+
+            background-position: center;
+        }
+
+
+        /* Decorative glow */
+
+        .hero::before {
+
+            content: "";
+
+            position: absolute;
+
+            width: 420px;
+            height: 420px;
+
+            right: 4%;
+            top: 50%;
+
+            transform:
+                translateY(-50%);
+
+            background:
+                rgba(20, 139, 255, 0.12);
+
+            border-radius: 50%;
+
+            filter: blur(70px);
+        }
+
+
+        .hero-content {
+
+            width: 58%;
+
+            max-width: 700px;
+
+            position: relative;
+
+            z-index: 2;
+        }
+
+
+        .small-title {
+
+            display: inline-block;
+
+            padding: 8px 14px;
+
+            margin-bottom: 20px;
+
+            border-radius: 30px;
+
+            background:
+                rgba(23, 105, 210, 0.18);
+
+            border:
+                1px solid rgba(79, 174, 255, 0.35);
+
+            color: #7dc9ff;
+
+            font-size: 12px;
+
+            font-weight: 700;
+
+            letter-spacing: 1px;
+
+            text-transform: uppercase;
+        }
+
+
+        .hero-content h1 {
+
+            font-size: 58px;
+
+            line-height: 1.08;
+
+            font-weight: 700;
+
+            margin-bottom: 22px;
+
+            color: white;
+        }
+
+
+        .hero-content h1 span {
+
+            color: #2297ff;
+
+            display: inline-block;
+        }
+
+
+        .hero-content p {
+
+            max-width: 600px;
+
+            font-size: 17px;
+
+            line-height: 1.8;
+
+            color: #d1dfed;
+
+            margin-bottom: 32px;
+        }
+
+
+        /* =========================
+           HERO BUTTONS
+        ========================= */
+
+        .hero-buttons {
+
+            display: flex;
+
+            gap: 14px;
+
+            flex-wrap: wrap;
+        }
+
+
+        .primary-btn {
+
+            background:
+                linear-gradient(135deg,
+                    #087df5,
+                    #0067d9);
+
+            color: white;
+
+            text-decoration: none;
+
+            padding: 14px 24px;
+
+            border-radius: 8px;
+
+            font-size: 14px;
+
+            font-weight: 700;
+
+            display: inline-block;
+
+            transition: 0.25s;
+
+            box-shadow:
+                0 7px 20px rgba(8, 125, 245, 0.25);
+        }
+
+
+        .primary-btn:hover {
+
+            transform:
+                translateY(-2px);
+
+            box-shadow:
+                0 10px 25px rgba(8, 125, 245, 0.35);
+        }
+
+
+        .secondary-btn {
+
+            border:
+                1px solid rgba(255, 255, 255, 0.45);
+
+            background:
+                rgba(255, 255, 255, 0.06);
+
+            color: white;
+
+            text-decoration: none;
+
+            padding: 14px 24px;
+
+            border-radius: 8px;
+
+            font-size: 14px;
+
+            font-weight: 700;
+
+            display: inline-block;
+
+            transition: 0.25s;
+
+            backdrop-filter: blur(8px);
+        }
+
+
+        .secondary-btn:hover {
+
+            background:
+                rgba(255, 255, 255, 0.14);
+
+            transform:
+                translateY(-2px);
+        }
+
+
+        /* =========================
+           SECURITY CARD
+        ========================= */
+
+        .security-card {
+
+            position: absolute;
+
+            right: 7%;
+
+            bottom: 60px;
+
+            z-index: 3;
+
+            width: 230px;
+
+            padding: 22px;
+
+            border-radius: 16px;
+
+            background:
+                rgba(5, 27, 56, 0.78);
+
+            border:
+                1px solid rgba(93, 185, 255, 0.28);
+
+            backdrop-filter: blur(14px);
+
+            box-shadow:
+                0 15px 40px rgba(0, 0, 0, 0.25);
+        }
+
+
+        .security-icon {
+
+            width: 45px;
+            height: 45px;
+
+            border-radius: 12px;
+
+            background:
+                rgba(23, 105, 210, 0.22);
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 23px;
+
+            margin-bottom: 14px;
+        }
+
+
+        .security-card h3 {
+
+            color: white;
+
+            font-size: 16px;
+
+            margin-bottom: 8px;
+        }
+
+
+        .security-card p {
+
+            color: #aec2d7;
+
+            font-size: 12px;
+
+            line-height: 1.6;
+
+            margin: 0;
+        }
+
+
+        /* =========================
+           FEATURES SECTION
+        ========================= */
+
+        .features-section {
+
+            padding: 70px 6% 80px;
+
+            background:
+                linear-gradient(180deg,
+                    #061b38,
+                    #041326);
+        }
+
+
+        .section-heading {
+
+            text-align: center;
+
+            max-width: 650px;
+
+            margin:
+                0 auto 45px;
+        }
+
+
+        .section-heading span {
+
+            color: #2297ff;
+
+            font-size: 12px;
+
+            font-weight: 700;
+
+            text-transform: uppercase;
+
+            letter-spacing: 1.5px;
+        }
+
+
+        .section-heading h2 {
+
+            color: white;
+
+            font-size: 32px;
+
+            margin-top: 10px;
+
+            margin-bottom: 12px;
+        }
+
+
+        .section-heading p {
+
+            color: #9fb2ca;
+
+            font-size: 14px;
+
+            line-height: 1.7;
+        }
+
+
+        /* =========================
+           FEATURE GRID
+        ========================= */
+
+        .features {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, 1fr);
+
+            gap: 20px;
+        }
+
+
+        .feature-card {
+
+            min-height: 230px;
+
+            padding: 30px 24px;
+
+            text-align: center;
+
+            border-radius: 16px;
+
+            background:
+                rgba(255, 255, 255, 0.055);
+
+            border:
+                1px solid rgba(255, 255, 255, 0.10);
+
+            transition:
+                transform 0.3s,
+                background 0.3s,
+                border 0.3s;
+
+            backdrop-filter: blur(10px);
+        }
+
+
+        .feature-card:hover {
+
+            transform:
+                translateY(-7px);
+
+            background:
+                rgba(23, 105, 210, 0.12);
+
+            border-color:
+                rgba(56, 168, 255, 0.30);
+        }
+
+
+        .feature-icon {
+
+            width: 65px;
+            height: 65px;
+
+            margin:
+                0 auto 20px;
+
+            border-radius: 16px;
+
+            background:
+                linear-gradient(135deg,
+                    rgba(23, 105, 210, 0.30),
+                    rgba(34, 151, 255, 0.10));
+
+            border:
+                1px solid rgba(79, 174, 255, 0.22);
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            color: #5dbaff;
+
+            font-size: 27px;
+        }
+
+
+        .feature-card h3 {
+
+            font-size: 18px;
+
+            margin-bottom: 12px;
+
+            color: white;
+        }
+
+
+        .feature-card p {
+
+            color: #aebfd2;
+
+            font-size: 13px;
+
+            line-height: 1.7;
+        }
+
+
+        /* =========================
+           INFORMATION STRIP
+        ========================= */
+
+        .info-strip {
+
+            margin-top: 25px;
+
+            padding: 22px 28px;
+
+            border-radius: 14px;
+
+            background:
+                linear-gradient(135deg,
+                    rgba(23, 105, 210, 0.18),
+                    rgba(34, 151, 255, 0.06));
+
+            border:
+                1px solid rgba(56, 168, 255, 0.16);
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            gap: 20px;
+        }
+
+
+        .info-strip h3 {
+
+            color: white;
+
+            font-size: 16px;
+
+            margin-bottom: 5px;
+        }
+
+
+        .info-strip p {
+
+            color: #9fb2ca;
+
+            font-size: 12px;
+        }
+
+
+        .verify-link {
+
+            white-space: nowrap;
+
+            color: white;
+
+            background: #1769d2;
+
+            padding: 10px 18px;
+
+            border-radius: 7px;
+
+            text-decoration: none;
+
+            font-size: 12px;
+
+            font-weight: 700;
+
+            transition: 0.25s;
+        }
+
+
+        .verify-link:hover {
+
+            background: #0f56b0;
+        }
+
+
+        /* =========================
+           FOOTER
+        ========================= */
+
+        footer {
+
+            background: #030d1a;
+
+            color: #9fb2ca;
+
+            padding: 25px 6%;
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            font-size: 13px;
+
+            border-top:
+                1px solid rgba(255, 255, 255, 0.06);
+        }
+
+
+        .footer-right {
+
+            color: #7da0c1;
+        }
+
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media (max-width: 1050px) {
+
+            .nav-links {
+                gap: 17px;
+            }
+
+
+            .hero-content h1 {
+                font-size: 47px;
+            }
+
+
+            .security-card {
+                right: 4%;
+            }
+
+
+            .features {
+                grid-template-columns:
+                    repeat(2, 1fr);
+            }
+        }
+
+
+        @media (max-width: 750px) {
+
+            .navbar {
+
+                height: auto;
+
+                padding:
+                    15px 5%;
+            }
+
+
+            .logo img {
+
+                width: 165px;
+            }
+
+
+            .nav-links {
+
+                display: none;
+            }
+
+
+            .hero {
+
+                min-height: 680px;
+
+                padding:
+                    60px 7%;
+
+                align-items:
+                    flex-start;
+
+                background-position:
+                    62% center;
+            }
+
+
+            .hero-content {
+
+                width: 100%;
+            }
+
+
+            .hero-content h1 {
+
+                font-size: 42px;
+            }
+
+
+            .hero-content p {
+
+                font-size: 15px;
+            }
+
+
+            .security-card {
+
+                left: 7%;
+
+                right: auto;
+
+                bottom: 35px;
+
+                width: 230px;
+            }
+
+
+            .hero-buttons {
+
+                flex-direction:
+                    column;
+
+                align-items:
+                    stretch;
+            }
+
+
+            .primary-btn,
+            .secondary-btn {
+
+                text-align: center;
+
+                width: 100%;
+            }
+
+
+            .features {
+
+                grid-template-columns: 1fr;
+            }
+
+
+            .info-strip {
+
+                flex-direction:
+                    column;
+
+                align-items:
+                    flex-start;
+            }
+
+
+            .verify-link {
+
+                width: 100%;
+
+                text-align: center;
+            }
+
+
+            footer {
+
+                flex-direction:
+                    column;
+
+                gap: 10px;
+
+                text-align: center;
+            }
+        }
+
+
+        @media (max-width: 450px) {
+
+            .hero-content h1 {
+
+                font-size: 35px;
+            }
+
+
+            .section-heading h2 {
+
+                font-size: 27px;
+            }
+
+
+            .features-section {
+
+                padding:
+                    55px 5%;
+            }
+        }
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =========================
+         NAVIGATION
+    ========================= -->
+
+    <nav class="navbar">
+
+
+        <div class="logo">
+
+            <img src="{% static 'images/logo.png' %}" alt="Stolen Vehicle Portal Logo">
+
+        </div>
+
+
+        <div class="nav-links">
+
+
+            <a href="{% url 'home' %}">
+                Home
+            </a>
+
+
+            <a href="{% url 'search_vehicle' %}">
+                Verify Vehicle
+            </a>
+
+
+            <a href="{% url 'about' %}">
+                About Us
+            </a>
+
+            <a href="{% url 'contact' %}">
+                Contact
+            </a>
+
+
+            <a href="{% url 'login' %}" class="login-btn">
+
+                Login
+
+            </a>
+
+
+            <a href="{% url 'register' %}" class="register-btn">
+
+                Register
+
+            </a>
+
+
+        </div>
+
+    </nav>
+
+
+
+    <!-- =========================
+         HERO SECTION
+    ========================= -->
+
+    <section class="hero">
+
+
+        <div class="hero-content">
+
+
+            <div class="small-title">
+
+                VEHICLE SECURITY & VERIFICATION
+
+            </div>
+
+
+            <h1>
+
+                Stolen Vehicle
+
+                <br>
+
+                <span>
+                    Reporting &
+                </span>
+
+                <br>
+
+                Verification Portal
+
+            </h1>
+
+
+            <p>
+
+                A centralized platform for reporting stolen
+                vehicles, verifying vehicle status and
+                supporting authorities in the recovery
+                process.
+
+            </p>
+
+
+            <div class="hero-buttons">
+
+
+                <a href="{% url 'report_vehicle' %}" class="primary-btn">
+
+                    📄 &nbsp; Report Stolen Vehicle
+
+                </a>
+
+
+                <a href="{% url 'search_vehicle' %}" class="secondary-btn">
+
+                    🔍 &nbsp; Verify Vehicle
+
+                </a>
+
+
+            </div>
+
+
+        </div>
+
+
+        <!-- SECURITY CARD -->
+
+        <div class="security-card">
+
+
+            <div class="security-icon">
+
+                🛡
+
+            </div>
+
+
+            <h3>
+
+                Secure Vehicle Records
+
+            </h3>
+
+
+            <p>
+
+                Vehicle reports and verification
+                information are managed through
+                a centralized system.
+
+            </p>
+
+        </div>
+
+
+    </section>
+
+
+
+    <!-- =========================
+         FEATURES
+    ========================= -->
+
+    <section class="features-section">
+
+
+        <div class="section-heading">
+
+
+            <span>
+                PORTAL FEATURES
+            </span>
+
+
+            <h2>
+                Everything in One Place
+            </h2>
+
+
+            <p>
+
+                Report, verify and track vehicle
+                information through a single
+                centralized platform.
+
+            </p>
+
+
+        </div>
+
+
+        <div class="features">
+
+
+            <!-- REPORT -->
+
+            <div class="feature-card">
+
+
+                <div class="feature-icon">
+
+                    📝
+
+                </div>
+
+
+                <h3>
+
+                    Report Vehicle
+
+                </h3>
+
+
+                <p>
+
+                    Report your stolen vehicle with
+                    the required vehicle information,
+                    documents and supporting details.
+
+                </p>
+
+            </div>
+
+
+
+            <!-- VERIFY -->
+
+            <div class="feature-card">
+
+
+                <div class="feature-icon">
+
+                    🔍
+
+                </div>
+
+
+                <h3>
+
+                    Verify Vehicle
+
+                </h3>
+
+
+                <p>
+
+                    Check a vehicle registration number
+                    to determine whether a theft report
+                    exists in the system.
+
+                </p>
+
+            </div>
+
+
+
+            <!-- TRACK -->
+
+            <div class="feature-card">
+
+
+                <div class="feature-icon">
+
+                    📊
+
+                </div>
+
+
+                <h3>
+
+                    Track Status
+
+                </h3>
+
+
+                <p>
+
+                    Track the progress and current status
+                    of your submitted stolen vehicle
+                    reports.
+
+                </p>
+
+            </div>
+
+
+
+            <!-- SUPPORT -->
+
+            <div class="feature-card">
+
+
+                <div class="feature-icon">
+
+                    🎧
+
+                </div>
+
+
+                <h3>
+
+                    Help & Support
+
+                </h3>
+
+
+                <p>
+
+                    Access assistance and support for
+                    vehicle reporting and verification
+                    related queries.
+
+                </p>
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- INFORMATION STRIP -->
+
+        <div class="info-strip">
+
+
+            <div>
+
+                <h3>
+
+                    Want to check a vehicle?
+
+                </h3>
+
+
+                <p>
+
+                    Verify the theft status using
+                    the vehicle registration number.
+
+                </p>
+
+            </div>
+
+
+            <a href="{% url 'search_vehicle' %}" class="verify-link">
+
+                Verify Vehicle →
+
+            </a>
+
+
+        </div>
+
+
+    </section>
+
+
+
+    <!-- =========================
+         FOOTER
+    ========================= -->
+
+    <footer>
+
+
+        <div>
+
+            © 2026 Stolen Vehicle Reporting
+            and Verification Portal.
+            All rights reserved.
+
+        </div>
+
+
+        <div class="footer-right">
+
+            Together for Safer Roads
+
+        </div>
+
+
+    </footer>
+
+
+</body>
+
+</html>

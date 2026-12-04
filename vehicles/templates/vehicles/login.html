@@ -1,0 +1,1086 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login - Stolen Vehicle Portal</title>
+
+
+    <style>
+        /* =====================================================
+           GLOBAL
+        ===================================================== */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+
+        body {
+
+            min-height: 100vh;
+
+            background:
+                radial-gradient(circle at 10% 20%,
+                    rgba(23, 105, 210, 0.18),
+                    transparent 30%),
+
+                radial-gradient(circle at 90% 80%,
+                    rgba(0, 132, 255, 0.12),
+                    transparent 30%),
+
+                linear-gradient(135deg,
+                    #020b18,
+                    #061b38 50%,
+                    #031225);
+
+            display: flex;
+
+            flex-direction: column;
+
+            color: white;
+        }
+
+
+        /* =====================================================
+           NAVBAR
+        ===================================================== */
+
+        .navbar {
+
+            height: 76px;
+
+            display: flex;
+
+            align-items: center;
+
+            padding: 0 3%;
+
+            background:
+                rgba(2, 12, 27, 0.92);
+
+            border-bottom:
+                1px solid rgba(255, 255, 255, 0.08);
+
+            backdrop-filter: blur(12px);
+        }
+
+
+        .logo {
+
+            display: flex;
+
+            align-items: center;
+        }
+
+
+        .logo img {
+
+            width: 260px;
+
+            height: 65px;
+
+            object-fit: contain;
+
+            object-position: left center;
+
+            filter:
+                brightness(0) invert(1);
+        }
+
+
+        .nav-right {
+
+            margin-left: auto;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+            color: #a9bfd5;
+
+            font-size: 13px;
+        }
+
+
+        .nav-right a {
+
+            color: #55b5ff;
+
+            text-decoration: none;
+
+            font-weight: 600;
+
+            transition: 0.2s;
+        }
+
+
+        .nav-right a:hover {
+
+            color: white;
+
+            text-decoration: underline;
+        }
+
+
+        /* =====================================================
+           MAIN PAGE
+        ===================================================== */
+
+        .page {
+
+            flex: 1;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            padding: 45px 20px;
+        }
+
+
+        /* =====================================================
+           LOGIN CONTAINER
+        ===================================================== */
+
+        .login-container {
+
+            width: 100%;
+
+            max-width: 1000px;
+
+            min-height: 570px;
+
+            display: grid;
+
+            grid-template-columns:
+                1fr 1fr;
+
+            background:
+                rgba(7, 28, 55, 0.82);
+
+            border:
+                1px solid rgba(111, 190, 255, 0.15);
+
+            border-radius: 24px;
+
+            overflow: hidden;
+
+            box-shadow:
+                0 30px 80px rgba(0, 0, 0, 0.45);
+
+            backdrop-filter: blur(15px);
+        }
+
+
+        /* =====================================================
+           LOGIN FORM SECTION
+        ===================================================== */
+
+        .login-section {
+
+            padding: 55px 60px;
+
+            display: flex;
+
+            flex-direction: column;
+
+            justify-content: center;
+        }
+
+
+        /* =====================================================
+           LOGIN BADGE
+        ===================================================== */
+
+        .login-badge {
+
+            display: inline-flex;
+
+            align-items: center;
+
+            gap: 8px;
+
+            width: fit-content;
+
+            padding: 7px 13px;
+
+            border-radius: 30px;
+
+            background:
+                rgba(34, 151, 255, 0.10);
+
+            border:
+                1px solid rgba(34, 151, 255, 0.25);
+
+            color: #65bdff;
+
+            font-size: 11px;
+
+            font-weight: 700;
+
+            letter-spacing: 1px;
+
+            margin-bottom: 18px;
+        }
+
+
+        .login-badge span {
+
+            width: 7px;
+
+            height: 7px;
+
+            background: #31a7ff;
+
+            border-radius: 50%;
+
+            box-shadow:
+                0 0 10px #31a7ff;
+        }
+
+
+        /* =====================================================
+           HEADER
+        ===================================================== */
+
+        .login-header {
+
+            margin-bottom: 28px;
+        }
+
+
+        .login-header h1 {
+
+            font-size: 34px;
+
+            line-height: 1.15;
+
+            margin-bottom: 10px;
+
+            color: white;
+        }
+
+
+        .login-header h1 span {
+
+            color: #2499ff;
+        }
+
+
+        .login-header p {
+
+            color: #91a9c1;
+
+            font-size: 14px;
+
+            line-height: 1.6;
+        }
+
+
+        /* =====================================================
+           ERROR MESSAGE
+        ===================================================== */
+
+        .error-message {
+
+            background:
+                rgba(239, 68, 68, 0.10);
+
+            border:
+                1px solid rgba(248, 113, 113, 0.35);
+
+            color: #ff9b9b;
+
+            padding: 12px 14px;
+
+            border-radius: 9px;
+
+            margin-bottom: 20px;
+
+            font-size: 13px;
+
+            text-align: center;
+        }
+
+
+        /* =====================================================
+           FORM GROUP
+        ===================================================== */
+
+        .form-group {
+
+            margin-bottom: 18px;
+        }
+
+
+        .form-group label {
+
+            display: block;
+
+            color: #dce9f6;
+
+            font-size: 13px;
+
+            font-weight: 600;
+
+            margin-bottom: 8px;
+        }
+
+
+        /* =====================================================
+           INPUT WRAPPER
+        ===================================================== */
+
+        .input-wrapper {
+
+            position: relative;
+        }
+
+
+        .input-wrapper input {
+
+            width: 100%;
+
+            padding: 14px 44px 14px 15px;
+
+            border:
+                1px solid rgba(255, 255, 255, 0.12);
+
+            border-radius: 9px;
+
+            background:
+                rgba(0, 0, 0, 0.20);
+
+            color: white;
+
+            outline: none;
+
+            font-size: 14px;
+
+            transition: 0.25s;
+        }
+
+
+        .input-wrapper input::placeholder {
+
+            color: #6f879f;
+        }
+
+
+        .input-wrapper input:focus {
+
+            border-color: #299cff;
+
+            background:
+                rgba(0, 0, 0, 0.28);
+
+            box-shadow:
+                0 0 0 3px rgba(41, 156, 255, 0.10);
+        }
+
+
+        /* =====================================================
+           PASSWORD TOGGLE
+        ===================================================== */
+
+        .password-toggle {
+
+            position: absolute;
+
+            right: 14px;
+
+            top: 50%;
+
+            transform:
+                translateY(-50%);
+
+            color: #718ba5;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+
+        .password-toggle:hover {
+
+            color: #4db2ff;
+        }
+
+
+        /* =====================================================
+           FORGOT PASSWORD
+        ===================================================== */
+
+        .form-options {
+
+            display: flex;
+
+            justify-content: flex-end;
+
+            margin-bottom: 23px;
+        }
+
+
+        .forgot-password {
+
+            color: #55b5ff;
+
+            text-decoration: none;
+
+            font-size: 12px;
+
+            font-weight: 600;
+        }
+
+
+        .forgot-password:hover {
+
+            color: white;
+
+            text-decoration: underline;
+        }
+
+
+        /* =====================================================
+           LOGIN BUTTON
+        ===================================================== */
+
+        .btn-primary {
+
+            width: 100%;
+
+            padding: 14px;
+
+            border: none;
+
+            border-radius: 9px;
+
+            background:
+                linear-gradient(135deg,
+                    #087df5,
+                    #0067d9);
+
+            color: white;
+
+            font-size: 14px;
+
+            font-weight: 700;
+
+            cursor: pointer;
+
+            transition: 0.25s;
+
+            box-shadow:
+                0 8px 20px rgba(8, 125, 245, 0.20);
+        }
+
+
+        .btn-primary:hover {
+
+            transform:
+                translateY(-2px);
+
+            box-shadow:
+                0 12px 28px rgba(8, 125, 245, 0.35);
+        }
+
+
+        /* =====================================================
+           REGISTER LINK
+        ===================================================== */
+
+        .register-link {
+
+            text-align: center;
+
+            margin-top: 19px;
+
+            color: #829ab2;
+
+            font-size: 13px;
+        }
+
+
+        .register-link a {
+
+            color: #55b5ff;
+
+            text-decoration: none;
+
+            font-weight: 700;
+        }
+
+
+        .register-link a:hover {
+
+            text-decoration: underline;
+        }
+
+
+        /* =====================================================
+           DIVIDER
+        ===================================================== */
+
+        .divider {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 12px;
+
+            margin: 25px 0 18px;
+        }
+
+
+        .divider::before,
+        .divider::after {
+
+            content: "";
+
+            flex: 1;
+
+            height: 1px;
+
+            background:
+                rgba(255, 255, 255, 0.10);
+        }
+
+
+        .divider span {
+
+            color: #637c96;
+
+            font-size: 10px;
+
+            font-weight: 700;
+
+            letter-spacing: 1px;
+        }
+
+
+        /* =====================================================
+           VEHICLE STATUS BUTTON
+        ===================================================== */
+
+        .btn-secondary {
+
+            width: 100%;
+
+            padding: 13px;
+
+            display: block;
+
+            text-align: center;
+
+            text-decoration: none;
+
+            color: #dce9f6;
+
+            border:
+                1px solid rgba(255, 255, 255, 0.15);
+
+            border-radius: 9px;
+
+            background:
+                rgba(255, 255, 255, 0.04);
+
+            font-size: 13px;
+
+            font-weight: 600;
+
+            transition: 0.25s;
+        }
+
+
+        .btn-secondary:hover {
+
+            background:
+                rgba(34, 151, 255, 0.10);
+
+            border-color:
+                rgba(34, 151, 255, 0.35);
+
+            color: white;
+
+            transform:
+                translateY(-2px);
+        }
+
+        .home-btn {
+            display: block;
+            width: 100%;
+            margin-top: 10px;
+            padding: 13px;
+
+            text-align: center;
+            text-decoration: none;
+
+            border: 1px solid #1769d1;
+            border-radius: 9px;
+
+            background: transparent;
+            color: #1769d1;
+
+            font-size: 14px;
+            font-weight: 600;
+
+            transition: 0.25s;
+        }
+
+        .home-btn:hover {
+            background: #1769d1;
+            color: white;
+        }
+
+        /* =====================================================
+           RIGHT SIDE CAR IMAGE
+        ===================================================== */
+
+        .visual-section {
+
+            position: relative;
+
+            min-height: 570px;
+
+            overflow: hidden;
+
+            background: #04172f;
+        }
+
+
+        .illustration {
+
+            position: absolute;
+
+            inset: 0;
+
+            width: 100%;
+
+            height: 100%;
+
+            object-fit: cover;
+
+            opacity: 0.90;
+
+            transition:
+                transform 0.6s ease;
+        }
+
+
+        .visual-section:hover .illustration {
+
+            transform:
+                scale(1.03);
+        }
+
+
+        /* Subtle dark overlay */
+
+        .visual-section::after {
+
+            content: "";
+
+            position: absolute;
+
+            inset: 0;
+
+            background:
+                linear-gradient(90deg,
+                    rgba(3, 18, 39, 0.10),
+                    rgba(3, 18, 39, 0.02));
+
+            pointer-events: none;
+        }
+
+
+        /* =====================================================
+           FOOTER
+        ===================================================== */
+
+        footer {
+
+            padding: 18px 5%;
+
+            background:
+                rgba(2, 10, 22, 0.90);
+
+            border-top:
+                1px solid rgba(255, 255, 255, 0.06);
+
+            display: flex;
+
+            justify-content: center;
+
+            text-align: center;
+
+            color: #647f99;
+
+            font-size: 11px;
+        }
+
+
+        /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+
+        @media (max-width: 850px) {
+
+            .login-container {
+
+                grid-template-columns: 1fr;
+
+                max-width: 520px;
+            }
+
+
+            .visual-section {
+
+                display: none;
+            }
+
+
+            .login-section {
+
+                padding: 45px 40px;
+            }
+        }
+
+
+        @media (max-width: 550px) {
+
+            .navbar {
+
+                height: 68px;
+
+                padding: 0 20px;
+            }
+
+
+            .logo img {
+
+                width: 210px;
+
+                height: 55px;
+            }
+
+
+            .nav-right {
+
+                display: none;
+            }
+
+
+            .page {
+
+                padding: 25px 15px;
+            }
+
+
+            .login-section {
+
+                padding: 35px 25px;
+            }
+
+
+            .login-header h1 {
+
+                font-size: 29px;
+            }
+
+
+            .login-container {
+
+                border-radius: 18px;
+            }
+        }
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =====================================================
+         NAVBAR
+    ===================================================== -->
+
+    <nav class="navbar">
+
+
+        <div class="logo">
+
+            <img src="{% static 'images/logo.png' %}" alt="Stolen Vehicle Portal Logo">
+
+        </div>
+
+
+        <div class="nav-right">
+
+            <span>
+                Don't have an account?
+            </span>
+
+            <a href="{% url 'register' %}">
+                Register
+            </a>
+
+        </div>
+
+
+    </nav>
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+    ===================================================== -->
+
+    <main class="page">
+
+
+        <div class="login-container">
+
+
+            <!-- =================================================
+                 LOGIN FORM
+            ================================================= -->
+
+            <section class="login-section">
+
+
+                <div class="login-badge">
+
+                    <span></span>
+
+                    SECURE LOGIN
+
+                </div>
+
+
+                <div class="login-header">
+
+                    <h1>
+                        Welcome <span>Back</span>
+                    </h1>
+
+                    <p>
+                        Sign in to access your Stolen Vehicle
+                        Portal account.
+                    </p>
+
+                </div>
+
+
+                <!-- ERROR MESSAGE -->
+
+                {% if error %}
+
+                <div class="error-message">
+
+                    {{ error }}
+
+                </div>
+
+                {% endif %}
+
+
+                <!-- LOGIN FORM -->
+
+                <form method="post">
+
+                    {% csrf_token %}
+
+
+                    <!-- USERNAME -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Username or Email
+                        </label>
+
+                        <div class="input-wrapper">
+
+                            <input type="text" name="username" placeholder="Enter username or email" required>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- PASSWORD -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Password
+                        </label>
+
+                        <div class="input-wrapper">
+
+                            <input type="password" name="password" id="password" placeholder="Enter your password"
+                                required>
+
+
+                            <!-- PASSWORD EYE -->
+
+                            <svg onclick="togglePassword()" class="password-toggle" xmlns="http://www.w3.org/2000/svg"
+                                width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+
+                                <path d="M1 12s4-8 11-8
+                                    11 8 11 8-4 8-11 8
+                                    -11-8-11-8z">
+                                </path>
+
+                                <circle cx="12" cy="12" r="3">
+                                </circle>
+
+                            </svg>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- FORGOT PASSWORD -->
+
+                    <div class="form-options">
+
+                        <a href="{% url 'forgot_password' %}" class="forgot-password">
+
+                            Forgot Password?
+
+                        </a>
+
+                    </div>
+
+
+                    <!-- LOGIN BUTTON -->
+
+                    <button type="submit" class="btn-primary">
+
+                        Login to Portal
+
+                    </button>
+
+
+                </form>
+
+
+                <!-- REGISTER -->
+
+                <div class="register-link">
+
+                    Don't have an account?
+
+                    <a href="{% url 'register' %}">
+                        Create an account
+                    </a>
+
+                </div>
+
+
+                <!-- DIVIDER -->
+
+                <div class="divider">
+
+                    <span>
+                        OR
+                    </span>
+
+                </div>
+
+
+                <!-- VEHICLE STATUS -->
+
+                <a href="{% url 'search_vehicle' %}" class="btn-secondary">
+
+                    🔍 &nbsp;
+                    Check Vehicle Theft Status
+
+                </a>
+                <a href="{% url 'home' %}" class="home-btn">
+                    ← Home
+                </a>
+
+
+            </section>
+
+
+            <!-- =================================================
+                 RIGHT SIDE IMAGE
+            ================================================= -->
+
+            <section class="visual-section">
+
+                <img class="illustration" src="{% static 'images/login-illustration.jpg' %}" alt="Vehicle Security">
+
+            </section>
+
+
+        </div>
+
+
+    </main>
+
+
+    <!-- =====================================================
+         FOOTER
+    ===================================================== -->
+
+    <footer>
+
+        © 2026 Stolen Vehicle Reporting
+        and Verification Portal
+        — Together for Safer Roads
+
+    </footer>
+
+
+    <!-- =====================================================
+         PASSWORD SCRIPT
+    ===================================================== -->
+
+    <script>
+
+        function togglePassword() {
+
+            const password =
+                document.getElementById("password");
+
+
+            if (password.type === "password") {
+
+                password.type = "text";
+
+            } else {
+
+                password.type = "password";
+
+            }
+
+        }
+
+    </script>
+
+
+</body>
+
+</html>

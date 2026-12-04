@@ -1,0 +1,1247 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Details - Officer</title>
+
+    <!-- Leaflet & MapLibre CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #f0f4fd 0%, #e0eafc 100%);
+            min-height: 100vh;
+            color: #172033;
+        }
+
+        .navbar {
+            height: 70px;
+            background: linear-gradient(90deg, #071a35 0%, #1e3a8a 50%, #2563eb 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.15);
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            color: white;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 45px auto;
+            padding: 0 20px;
+        }
+
+        .page-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .page-title h1 {
+            font-size: 32px;
+            color: #0f172a;
+        }
+
+        .page-title p {
+            color: #64748b;
+            font-size: 16px;
+            margin-top: 5px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn-download-pdf {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #ffffff;
+            border: 1px solid #334155;
+            padding: 9px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.15);
+        }
+
+        .btn-download-pdf:hover {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(15, 23, 42, 0.25);
+            color: #ffffff;
+        }
+
+        .btn-download-pdf:active {
+            transform: translateY(0);
+        }
+
+        .btn-download-pdf.loading {
+            opacity: 0.75;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .btn-download-secondary {
+            width: 100%;
+            margin-bottom: 20px;
+            padding: 12px;
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            border: none;
+            justify-content: center;
+        }
+
+        .btn-download-secondary:hover {
+            background: linear-gradient(135deg, #172554 0%, #1d4ed8 100%);
+            color: #ffffff;
+        }
+
+        .btn-print-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: #ffffff;
+            color: #1e3a8a;
+            border: 1.5px solid #cbd5e1;
+            padding: 9px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-print-action:hover {
+            background: #f8fafc;
+            border-color: #94a3b8;
+            color: #0f172a;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .btn-print-action:active {
+            transform: translateY(0);
+        }
+
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-pending {
+            background: #fef08a;
+            color: #854d0e;
+        }
+
+        .status-under-verification {
+            background: #bfdbfe;
+            color: #1e40af;
+        }
+
+        .status-verified {
+            background: #fde047;
+            color: #a16207;
+        }
+
+        .status-recovery-requested {
+            background: #fca5a5;
+            color: #991b1b;
+        }
+
+        .status-recovered {
+            background: #bbf7d0;
+            color: #166534;
+        }
+
+        .status-rejected {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .status-default {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 25px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #1e3a8a 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .image-container {
+            width: 100%;
+            height: 250px;
+            background: #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .vehicle-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .no-image {
+            color: #94a3b8;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .document-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 15px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: #2563eb;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            margin-bottom: 25px;
+        }
+
+        .document-link:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .info-item {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #f1f5f9;
+        }
+
+        .info-item.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .info-label {
+            display: block;
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 16px;
+            color: #0f172a;
+            font-weight: 600;
+        }
+
+        .info-desc {
+            font-weight: 400;
+            line-height: 1.5;
+        }
+
+        #locationMap {
+            width: 100%;
+            height: 450px;
+            margin-top: 20px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            display: block;
+        }
+
+        .map-btn-container {
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .btn-google-maps {
+            display: inline-block;
+            background: #fff;
+            color: #172033;
+            border: 1px solid #cbd5e1;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .btn-google-maps:hover {
+            background: #f8fafc;
+            border-color: #94a3b8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #1e293b;
+        }
+
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        select:focus,
+        textarea:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px #dbeafe;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-submit:hover {
+            background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 900px) {
+            .layout-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* =================================
+           PDF DOCUMENT STYLES (Print & Export)
+           ================================= */
+        #pdfReportWrapper {
+            display: none;
+        }
+
+        .pdf-document {
+            width: 790px;
+            margin: 0 auto;
+            background: #ffffff;
+            color: #0f172a;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            padding: 35px 40px;
+            box-sizing: border-box;
+            border: 1px solid #e2e8f0;
+        }
+
+        .pdf-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2px solid #1e3a8a;
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+        }
+
+        .pdf-header-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: -0.3px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .pdf-header-sub {
+            font-size: 11px;
+            color: #475569;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .pdf-header-meta {
+            text-align: right;
+        }
+
+        .pdf-ref-tag {
+            display: inline-block;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        .pdf-meta-date {
+            font-size: 11px;
+            color: #64748b;
+        }
+
+        .pdf-status-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+        }
+
+        .pdf-status-banner-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pdf-section {
+            margin-bottom: 20px;
+            page-break-inside: avoid;
+        }
+
+        .pdf-section-heading {
+            font-size: 13px;
+            font-weight: 700;
+            color: #1e3a8a;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #cbd5e1;
+            padding-bottom: 6px;
+            margin-bottom: 12px;
+        }
+
+        .pdf-info-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .pdf-info-box {
+            flex: 1 1 calc(50% - 10px);
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 10px 14px;
+            box-sizing: border-box;
+        }
+
+        .pdf-info-box.full-width {
+            flex: 1 1 100%;
+        }
+
+        .pdf-info-box.third-width {
+            flex: 1 1 calc(33.333% - 10px);
+        }
+
+        .pdf-label {
+            display: block;
+            font-size: 10px;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 3px;
+        }
+
+        .pdf-val {
+            font-size: 13px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .pdf-val.highlight {
+            font-size: 15px;
+            color: #1e3a8a;
+            font-weight: 700;
+        }
+
+        .pdf-location-highlight {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+
+        .pdf-location-highlight .pdf-label {
+            color: #1d4ed8;
+        }
+
+        .pdf-location-highlight .pdf-val {
+            color: #1e3a8a;
+            font-size: 14px;
+        }
+
+        .pdf-img-preview {
+            max-height: 200px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8fafc;
+            margin-top: 10px;
+        }
+
+        .pdf-img-preview img {
+            max-height: 200px;
+            max-width: 100%;
+            object-fit: contain;
+        }
+
+        .pdf-sign-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: 35px;
+            padding-top: 15px;
+            border-top: 1px dashed #cbd5e1;
+            page-break-inside: avoid;
+        }
+
+        .pdf-sign-col {
+            width: 220px;
+            text-align: center;
+        }
+
+        .pdf-sign-underline {
+            border-bottom: 1px solid #334155;
+            height: 35px;
+            margin-bottom: 6px;
+        }
+
+        .pdf-footer-caption {
+            text-align: center;
+            font-size: 10px;
+            color: #94a3b8;
+            margin-top: 25px;
+            padding-top: 10px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        /* PRINT STYLES */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .navbar,
+            .page-title,
+            .layout-grid,
+            .back-btn {
+                display: none !important;
+            }
+
+            #pdfReportWrapper {
+                display: block !important;
+                position: static !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .pdf-document {
+                border: none !important;
+                width: 100% !important;
+                padding: 0 !important;
+            }
+
+            @page {
+                size: A4 portrait;
+                margin: 15mm;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="navbar">
+        <div class="logo">Officer Portal</div>
+        <a href="{% url 'officer_reports' %}" class="back-btn">← Back to Reports</a>
+    </div>
+
+    <div class="container">
+        <div class="page-title">
+            <div>
+                <h1>Report Details</h1>
+                <p>Registration: <strong>{{ report.vehicle.registration_number }}</strong></p>
+            </div>
+            <div class="header-actions">
+                <a href="{% url 'officer_report_pdf' report.id %}?download=1" class="btn-download-pdf"
+                    id="downloadPdfBtn" download>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span id="downloadBtnText">Download PDF Report</span>
+                </a>
+                <button type="button" class="btn-print-action" onclick="printReportDocument()"
+                    title="Print A4 Official Report">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                        <rect x="6" y="14" width="12" height="8"></rect>
+                    </svg>
+                    <span>Print Report</span>
+                </button>
+                <div class="status-badge 
+                    {% if report.status == 'Pending' %}status-pending
+                    {% elif report.status == 'Under Verification' %}status-under-verification
+                    {% elif report.status == 'Verified' %}status-verified
+                    {% elif report.status == 'Recovery Requested' %}status-recovery-requested
+                    {% elif report.status == 'Recovered' %}status-recovered
+                    {% elif report.status == 'Rejected' %}status-rejected
+                    {% else %}status-default{% endif %}
+                ">
+                    {{ report.status }}
+                </div>
+            </div>
+        </div>
+
+        <div class="layout-grid">
+
+            <!-- Left Column: Actions & Media -->
+            <div class="column-left">
+
+                <div class="card">
+                    <div class="image-container">
+                        {% if report.vehicle_image %}
+                        <img src="{{ report.vehicle_image.url }}" class="vehicle-image" alt="Vehicle Image">
+                        {% else %}
+                        <div class="no-image">No Image Provided</div>
+                        {% endif %}
+                    </div>
+
+                    {% if report.document %}
+                    <a href="{{ report.document.url }}" target="_blank" class="document-link">
+                        📄 View Uploaded Document
+                    </a>
+                    {% endif %}
+
+                    <a href="{% url 'officer_report_pdf' report.id %}?download=1"
+                        class="btn-download-pdf btn-download-secondary" id="downloadPdfSecondaryBtn" download
+                        style="margin-bottom: 10px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        <span id="downloadSecBtnText">Download PDF Report</span>
+                    </a>
+
+                    <button type="button" class="btn-print-action"
+                        style="width: 100%; justify-content: center; margin-bottom: 20px;"
+                        onclick="printReportDocument()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                            <rect x="6" y="14" width="12" height="8"></rect>
+                        </svg>
+                        <span>Print Official Dossier</span>
+                    </button>
+
+                    <h3 class="card-title" style="margin-top: 5px;">Update Report</h3>
+
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="form-group">
+                            <label for="status">Current Status</label>
+                            <select name="status" id="status">
+                                <option value="Pending">Pending</option>
+                                <option value="Under Verification">Under Verification</option>
+                                <option value="Verified">Verified</option>
+                                <option value="Recovery Requested">Recovery Requested</option>
+                                <option value="Recovered">Recovered</option>
+                                <option value="Rejected">Rejected</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="officer_remarks">Officer Remarks</label>
+                            <textarea name="officer_remarks" id="officer_remarks"
+                                placeholder="Enter verification updates, notes, or findings here...">{{ report.officer_remarks }}</textarea>
+                        </div>
+
+                        <button type="submit" class="btn-submit">Save Changes</button>
+                    </form>
+
+                    <script>
+                        document.getElementById("status").value = "{{ report.status|escapejs }}";
+                    </script>
+                </div>
+
+            </div>
+
+            <!-- Right Column: Information Details -->
+            <div class="column-right">
+
+                <div class="card">
+                    <h3 class="card-title">🚗 Vehicle Information</h3>
+
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">Registration Number</span>
+                            <span class="info-value">{{ report.vehicle.registration_number }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Vehicle Type</span>
+                            <span class="info-value">{{ report.vehicle.vehicle_type }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Make & Model</span>
+                            <span class="info-value">{{ report.vehicle.make }} {{ report.vehicle.model }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Color & Year</span>
+                            <span class="info-value">{{ report.vehicle.color }} ({{ report.vehicle.year }})</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Chassis Number</span>
+                            <span class="info-value">{{ report.vehicle.chassis_number }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Engine Number</span>
+                            <span class="info-value">{{ report.vehicle.engine_number }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">📍 Exact Theft Location</h3>
+                    {% if report.latitude and report.longitude %}
+                    <div class="info-grid">
+                        <div class="info-item full-width">
+                            <span class="info-label">Address</span>
+                            <span class="info-value">{{ report.theft_location }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Latitude</span>
+                            <span class="info-value" id="lat-val">{{ report.latitude }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Longitude</span>
+                            <span class="info-value" id="lng-val">{{ report.longitude }}</span>
+                        </div>
+                    </div>
+
+                    <div id="locationMap"></div>
+
+                    <div class="map-btn-container">
+                        <a href="https://www.google.com/maps?q={{ report.latitude }},{{ report.longitude }}"
+                            target="_blank" class="btn-google-maps">
+                            🗺️ Open in Google Maps
+                        </a>
+                    </div>
+                    {% else %}
+                    <div class="info-grid">
+                        <div class="info-item full-width">
+                            <span class="info-label">Address</span>
+                            <span class="info-value">{{ report.theft_location }}</span>
+                        </div>
+                    </div>
+                    <div
+                        style="margin-top: 15px; padding: 15px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; color: #92400e; font-size: 14px;">
+                        Exact GPS location is not available for this report.
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">🚨 Incident Details</h3>
+
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">Reported By</span>
+                            <span class="info-value">{{ report.reported_by.username }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Theft Date</span>
+                            <span class="info-value">{{ report.theft_date }}</span>
+                        </div>
+                        <div class="info-item full-width">
+                            <span class="info-label">Theft Location</span>
+                            <span class="info-value">{{ report.theft_location }}</span>
+                        </div>
+                        <div class="info-item full-width">
+                            <span class="info-label">Incident Description</span>
+                            <span class="info-value info-desc">{{ report.description }}</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Dedicated PDF Report Template (Rendered to PDF / Printed without Live Map) -->
+    <div id="pdfReportWrapper">
+        <div id="pdfReportContent" class="pdf-document">
+
+            <!-- Official Header -->
+            <div class="pdf-header">
+                <div class="pdf-header-left">
+                    <div class="pdf-header-title">Stolen Vehicle Incident Report</div>
+                    <div class="pdf-header-sub">Official Law Enforcement & Verification Dossier</div>
+                </div>
+                <div class="pdf-header-meta">
+                    <div class="pdf-ref-tag">Report #{{ report.id }}</div>
+                    <div class="pdf-meta-date">Generated: <span id="pdf-generated-date">{{ report.created_at|date:"M d, Y, h:i A" }}</span></div>
+                </div>
+            </div>
+
+            <!-- Status Banner -->
+            <div class="pdf-status-banner">
+                <div class="pdf-status-banner-left">
+                    <span class="pdf-label" style="margin: 0;">Investigation Status:</span>
+                    <span class="status-badge pdf-status-sync 
+                        {% if report.status == 'Pending' %}status-pending
+                        {% elif report.status == 'Under Verification' %}status-under-verification
+                        {% elif report.status == 'Verified' %}status-verified
+                        {% elif report.status == 'Recovery Requested' %}status-recovery-requested
+                        {% elif report.status == 'Recovered' %}status-recovered
+                        {% elif report.status == 'Rejected' %}status-rejected
+                        {% else %}status-default{% endif %}
+                    ">
+                        {{ report.status }}
+                    </span>
+                </div>
+                <div>
+                    <span class="pdf-label" style="display: inline-block; margin-right: 5px;">Registration:</span>
+                    <strong style="font-size: 14px; color: #1e3a8a;">{{ report.vehicle.registration_number }}</strong>
+                </div>
+            </div>
+
+            <!-- Vehicle Information Section -->
+            <div class="pdf-section">
+                <div class="pdf-section-heading">🚗 Vehicle Information</div>
+                <div class="pdf-info-row">
+                    <div class="pdf-info-box third-width">
+                        <span class="pdf-label">Registration Number</span>
+                        <span class="pdf-val highlight">{{ report.vehicle.registration_number }}</span>
+                    </div>
+                    <div class="pdf-info-box third-width">
+                        <span class="pdf-label">Vehicle Type</span>
+                        <span class="pdf-val">{{ report.vehicle.vehicle_type }}</span>
+                    </div>
+                    <div class="pdf-info-box third-width">
+                        <span class="pdf-label">Make & Model</span>
+                        <span class="pdf-val">{{ report.vehicle.make }} {{ report.vehicle.model }}</span>
+                    </div>
+                </div>
+                <div class="pdf-info-row">
+                    <div class="pdf-info-box third-width">
+                        <span class="pdf-label">Color & Year</span>
+                        <span class="pdf-val">{{ report.vehicle.color }} ({{ report.vehicle.year }})</span>
+                    </div>
+                    <div class="pdf-info-box third-width">
+                        <span class="pdf-label">Chassis Number</span>
+                        <span class="pdf-val">{{ report.vehicle.chassis_number }}</span>
+                    </div>
+                    <div class="pdf-info-box third-width">
+                        <span class="pdf-label">Engine Number</span>
+                        <span class="pdf-val">{{ report.vehicle.engine_number }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exact Theft Location Section (NO LIVE MAP, ONLY LOCATION) -->
+            <div class="pdf-section">
+                <div class="pdf-section-heading">📍 Theft Location & Coordinates (Live Map Excluded)</div>
+                <div class="pdf-location-highlight">
+                    <span class="pdf-label">Reported Theft Address / Location</span>
+                    <div class="pdf-val" style="margin-top: 4px;">{{ report.theft_location }}</div>
+                </div>
+
+                <div class="pdf-info-row">
+                    <div class="pdf-info-box">
+                        <span class="pdf-label">GPS Latitude</span>
+                        <span class="pdf-val">
+                            {% if report.latitude %}
+                            {{ report.latitude }}
+                            {% else %}
+                            Not Available
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <div class="pdf-info-box">
+                        <span class="pdf-label">GPS Longitude</span>
+                        <span class="pdf-val">
+                            {% if report.longitude %}
+                            {{ report.longitude }}
+                            {% else %}
+                            Not Available
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+                {% if report.latitude and report.longitude %}
+                <div class="pdf-info-row">
+                    <div class="pdf-info-box full-width">
+                        <span class="pdf-label">Exact Geolocation Coordinates</span>
+                        <span class="pdf-val" style="font-family: monospace;">{{ report.latitude }}, {{ report.longitude }}</span>
+                        <div style="font-size: 11px; color: #166534; margin-top: 3px;">✓ Geolocation coordinates successfully verified on system record</div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Incident Details Section -->
+            <div class="pdf-section">
+                <div class="pdf-section-heading">🚨 Incident Details</div>
+                <div class="pdf-info-row">
+                    <div class="pdf-info-box">
+                        <span class="pdf-label">Reported By</span>
+                        <span class="pdf-val">{{ report.reported_by.username }}</span>
+                    </div>
+                    <div class="pdf-info-box">
+                        <span class="pdf-label">Theft Date</span>
+                        <span class="pdf-val">{{ report.theft_date }}</span>
+                    </div>
+                </div>
+                <div class="pdf-info-row">
+                    <div class="pdf-info-box">
+                        <span class="pdf-label">Report Logged Date</span>
+                        <span class="pdf-val">{{ report.created_at|date:"F d, Y, h:i A" }}</span>
+                    </div>
+                    <div class="pdf-info-box">
+                        <span class="pdf-label">Last Updated Date</span>
+                        <span class="pdf-val">{{ report.updated_at|date:"F d, Y, h:i A" }}</span>
+                    </div>
+                </div>
+                <div class="pdf-info-row">
+                    <div class="pdf-info-box full-width">
+                        <span class="pdf-label">Incident Description</span>
+                        <div class="pdf-val" style="font-weight: 400; line-height: 1.5; margin-top: 4px; white-space: pre-line;">{{ report.description }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Officer Investigation & Remarks Section -->
+            <div class="pdf-section">
+                <div class="pdf-section-heading">👮 Officer Investigation & Remarks</div>
+                <div class="pdf-info-row">
+                    <div class="pdf-info-box">
+                        <span class="pdf-label">Assigned Investigating Officer</span>
+                        <span class="pdf-val">
+                            {% if report.assigned_officer %}
+                                {{ report.assigned_officer.get_full_name|default:report.assigned_officer.username }}
+                            {% elif request.user.is_authenticated %}
+                                {{ request.user.get_full_name|default:request.user.username }}
+                            {% else %}
+                                Officer Assigned
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="pdf-info-box">
+                        <span class="pdf-label">Current Verification Status</span>
+                        <span class="pdf-val pdf-status-sync">{{ report.status }}</span>
+                    </div>
+                </div>
+                <div class="pdf-info-row">
+                    <div class="pdf-info-box full-width">
+                        <span class="pdf-label">Officer Remarks & Findings</span>
+                        <div id="pdf-remarks-sync" class="pdf-val" style="font-weight: 400; line-height: 1.5; margin-top: 4px; white-space: pre-line;">{% if report.officer_remarks %}{{ report.officer_remarks }}{% else %}No officer remarks entered.{% endif %}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vehicle Photo Section -->
+            <div class="pdf-section">
+                <div class="pdf-section-heading">📷 Registered Vehicle Photograph</div>
+                {% if report.vehicle_image %}
+                <div class="pdf-img-preview">
+                    <img src="{{ report.vehicle_image.url }}" alt="Vehicle Image">
+                </div>
+                {% else %}
+                <div class="pdf-info-box full-width" style="text-align: center; color: #64748b; padding: 15px;">
+                    No registered vehicle photograph uploaded on file.
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Supporting Document Information Section -->
+            <div class="pdf-section" style="margin-bottom: 15px;">
+                <div class="pdf-section-heading">📎 Supporting Documents & Evidence</div>
+                {% if report.document %}
+                <div class="pdf-info-box full-width">
+                    <span class="pdf-label">Attached Document Reference</span>
+                    <span class="pdf-val">📄 Uploaded Document on Record: {{ report.document.name }}</span>
+                    <div style="font-size: 11px; color: #166534; margin-top: 4px;">✓ Supporting ownership/identification
+                        document verified on digital dossier</div>
+                </div>
+                {% else %}
+                <div class="pdf-info-box full-width">
+                    <span class="pdf-label">Attached Document Reference</span>
+                    <span class="pdf-val" style="color: #64748b;">No external supporting documents attached to this
+                        report.</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Official Sign-off & Verification -->
+            <div class="pdf-sign-row">
+                <div class="pdf-sign-col">
+                    <div class="pdf-sign-underline"></div>
+                    <div class="pdf-label">Investigating Officer Signature</div>
+                    <div style="font-size: 11px; color: #475569; margin-top: 2px; font-weight: 600;">
+                        {% if report.assigned_officer %}
+                            {{ report.assigned_officer.get_full_name|default:report.assigned_officer.username }}
+                        {% elif request.user.is_authenticated %}
+                            {{ request.user.get_full_name|default:request.user.username }}
+                        {% else %}
+                            Authorized Officer
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="pdf-sign-col" style="width: 140px;">
+                    <div
+                        style="width: 70px; height: 70px; border: 1px dashed #94a3b8; border-radius: 50%; margin: 0 auto 6px auto; display: flex; align-items: center; justify-content: center; font-size: 9px; color: #94a3b8; text-transform: uppercase;">
+                        Official Seal
+                    </div>
+                    <div class="pdf-label">Verification Stamp</div>
+                </div>
+                <div class="pdf-sign-col">
+                    <div class="pdf-sign-underline"></div>
+                    <div class="pdf-label">Date of Verification / Endorsement</div>
+                </div>
+            </div>
+
+            <div class="pdf-footer-caption">
+                This document is an electronically authenticated record generated from the Stolen Vehicle Reporting
+                System. Any unauthorized alteration or reproduction is strictly prohibited.
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Leaflet & MapLibre JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"></script>
+    <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
+
+    <!-- html2pdf Library (CDN with local static fallback) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        if (typeof html2pdf === "undefined") {
+            document.write('<script src="{% static "js/html2pdf.bundle.min.js" %}"><\/script>');
+        }
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var latStr = "{{ report.latitude|default:'' }}";
+            var lngStr = "{{ report.longitude|default:'' }}";
+            var locAddr = "{{ report.theft_location|escapejs }}";
+
+            if (latStr && lngStr) {
+                var latitude = parseFloat(latStr);
+                var longitude = parseFloat(lngStr);
+
+                var locationMap = L.map("locationMap").setView([latitude, longitude], 17);
+
+                L.maplibreGL({
+                    style: "https://tiles.openfreemap.org/styles/liberty"
+                }).addTo(locationMap);
+
+                var locationMarker = L.marker([latitude, longitude]).addTo(locationMap);
+
+                locationMarker.bindPopup(
+                    "<b>Reported Theft Location</b><br>" +
+                    "Address: " + locAddr + "<br>" +
+                    "Latitude: " + latitude.toFixed(7) + "<br>" +
+                    "Longitude: " + longitude.toFixed(7)
+                );
+            }
+        });
+
+        // Synchronize live status & remarks to PDF layout before export
+        function syncPdfValues() {
+            var statusSelect = document.getElementById("status");
+            var remarksTextarea = document.getElementById("officer_remarks");
+
+            if (statusSelect) {
+                var currentStatus = statusSelect.value;
+                var pdfStatusBadges = document.querySelectorAll(".pdf-status-sync");
+                pdfStatusBadges.forEach(function (badge) {
+                    badge.textContent = currentStatus;
+                    // Keep badge styling updated
+                    var statusClass = "status-default";
+                    if (currentStatus === "Pending") statusClass = "status-pending";
+                    else if (currentStatus === "Under Verification") statusClass = "status-under-verification";
+                    else if (currentStatus === "Verified") statusClass = "status-verified";
+                    else if (currentStatus === "Recovery Requested") statusClass = "status-recovery-requested";
+                    else if (currentStatus === "Recovered") statusClass = "status-recovered";
+                    else if (currentStatus === "Rejected") statusClass = "status-rejected";
+
+                    badge.className = "status-badge pdf-status-sync " + statusClass;
+                });
+            }
+
+            if (remarksTextarea) {
+                var remarksVal = remarksTextarea.value.trim();
+                var pdfRemarks = document.getElementById("pdf-remarks-sync");
+                if (pdfRemarks) {
+                    pdfRemarks.textContent = remarksVal || "No officer remarks entered.";
+                }
+            }
+
+            var genDateEl = document.getElementById("pdf-generated-date");
+            if (genDateEl) {
+                var now = new Date();
+                genDateEl.textContent = now.toLocaleDateString(undefined, {
+                    year: 'numeric', month: 'short', day: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                });
+            }
+        }
+
+        // Download official A4 PDF directly from server
+        function downloadReportPDF() {
+            var btnText = document.getElementById("downloadBtnText");
+            var secBtnText = document.getElementById("downloadSecBtnText");
+            if (btnText) btnText.textContent = "Downloading...";
+            if (secBtnText) secBtnText.textContent = "Downloading...";
+            window.location.href = "{% url 'officer_report_pdf' report.id %}?download=1";
+            setTimeout(function () {
+                if (btnText) btnText.textContent = "Download PDF Report";
+                if (secBtnText) secBtnText.textContent = "Download PDF Report";
+            }, 2000);
+        }
+
+        // Print official A4 dossier using browser print engine
+        function printReportDocument() {
+            syncPdfValues();
+            window.print();
+        }
+    </script>
+
+</body>
+
+</html>

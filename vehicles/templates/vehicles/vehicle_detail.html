@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Vehicle Details - Stolen Vehicle Portal</title>
+
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+
+        body {
+            background: #f4f7fb;
+            min-height: 100vh;
+        }
+
+
+        /* =========================
+           SIDEBAR
+        ========================= */
+
+        .sidebar {
+            width: 235px;
+            min-height: 100vh;
+            background: #071d38;
+            color: white;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+        }
+
+
+        .logo {
+            height: 75px;
+            display: flex;
+            align-items: center;
+            padding: 0 22px;
+            font-size: 17px;
+            font-weight: 700;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+
+        .user-box {
+            padding: 20px 22px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+
+        .user-role {
+            font-size: 12px;
+            color: #9fb2ca;
+            margin-top: 5px;
+        }
+
+
+        .menu {
+            padding: 15px 10px;
+        }
+
+
+        .menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 13px;
+            margin-bottom: 5px;
+            color: #d7e2f0;
+            text-decoration: none;
+            border-radius: 7px;
+            font-size: 13px;
+            transition: 0.3s;
+        }
+
+
+        .menu a:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+        }
+
+
+        .menu a.active {
+            background: #1769d2;
+            color: white;
+        }
+
+
+        .menu-icon {
+            width: 20px;
+            text-align: center;
+        }
+
+
+        /* =========================
+           MAIN
+        ========================= */
+
+        .main {
+            margin-left: 235px;
+            min-height: 100vh;
+        }
+
+
+        .topbar {
+            height: 70px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 35px;
+            border-bottom: 1px solid #e5eaf0;
+        }
+
+
+        .topbar h1 {
+            color: #172b4d;
+            font-size: 21px;
+        }
+
+
+        .back-btn {
+            text-decoration: none;
+            color: #1769d2;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+
+        .content {
+            padding: 30px 35px;
+        }
+
+
+        /* =========================
+           VEHICLE CARD
+        ========================= */
+
+        .vehicle-card {
+            background: white;
+            max-width: 950px;
+            margin: 0 auto;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(15, 35, 60, 0.06);
+        }
+
+
+        .vehicle-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #edf0f4;
+            margin-bottom: 25px;
+        }
+
+
+        .vehicle-header h2 {
+            color: #172b4d;
+            font-size: 22px;
+        }
+
+
+        .vehicle-header p {
+            color: #718096;
+            margin-top: 6px;
+            font-size: 13px;
+        }
+
+
+        .vehicle-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            background: #eaf2ff;
+            color: #1769d2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+        }
+
+
+        /* =========================
+           DETAILS GRID
+        ========================= */
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+
+        .detail-box {
+            background: #f8fafc;
+            border: 1px solid #edf0f4;
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+
+        .detail-label {
+            color: #718096;
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+
+
+        .detail-value {
+            color: #172b4d;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            word-break: break-word;
+        }
+
+
+        /* =========================
+           REPORTS
+        ========================= */
+
+        .reports-section {
+            margin-top: 30px;
+        }
+
+
+        .reports-section h3 {
+            color: #172b4d;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+
+        .report-box {
+            border: 1px solid #e5eaf0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+
+
+        .report-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+
+        .status {
+            padding: 6px 12px;
+            border-radius: 15px;
+            background: #eaf2ff;
+            color: #1769d2;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+
+        .no-reports {
+            color: #718096;
+            font-size: 13px;
+            padding: 15px 0;
+        }
+
+
+        /* =========================
+           BUTTON
+        ========================= */
+
+        .bottom-buttons {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #edf0f4;
+        }
+
+
+        .back-button {
+            display: inline-block;
+            text-decoration: none;
+            background: white;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+            padding: 11px 22px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.25s;
+        }
+
+
+        .back-button:hover {
+            background: #f1f5f9;
+        }
+
+        .report-button {
+            display: inline-block;
+            text-decoration: none;
+            background: #dc2626;
+            color: white;
+            border: 1px solid #dc2626;
+            padding: 11px 22px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-left: 10px;
+            transition: all 0.25s ease;
+            box-shadow: 0 3px 8px rgba(220, 38, 38, 0.15);
+        }
+
+        .report-button:hover {
+            background: #b91c1c;
+            border-color: #b91c1c;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 15px rgba(220, 38, 38, 0.22);
+        }
+
+        /* =========================
+           MOBILE
+        ========================= */
+
+        @media (max-width: 850px) {
+
+            .sidebar {
+                width: 200px;
+            }
+
+            .main {
+                margin-left: 200px;
+            }
+
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+
+        @media (max-width: 650px) {
+
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .vehicle-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+        }
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- SIDEBAR -->
+
+    <div class="sidebar">
+
+
+        <div class="logo">
+
+            Stolen Vehicle Portal
+
+        </div>
+
+
+        <div class="user-box">
+
+            <div class="user-name">
+
+                {{ request.user.first_name }}
+                {{ request.user.last_name }}
+
+            </div>
+
+            <div class="user-role">
+
+                Vehicle Owner
+
+            </div>
+
+        </div>
+
+
+        <div class="menu">
+
+
+            <a href="{% url 'user_dashboard' %}">
+
+                <span class="menu-icon">▣</span>
+
+                Dashboard
+
+            </a>
+
+
+            <a href="#">
+
+                <span class="menu-icon">👤</span>
+
+                My Profile
+
+            </a>
+
+
+            <a href="{% url 'my_vehicles' %}" class="active">
+
+                <span class="menu-icon">🚗</span>
+
+                My Vehicles
+
+            </a>
+
+
+            <a href="{% url 'report_vehicle' %}">
+
+                <span class="menu-icon">⚠</span>
+
+                Report Stolen Vehicle
+
+            </a>
+
+
+            <a href="{% url 'my_reports' %}">
+
+                <span class="menu-icon">▤</span>
+
+                My Reports
+
+            </a>
+
+
+            <a href="{% url 'user_dashboard' %}">
+
+                <span class="menu-icon">🔔</span>
+
+                Notifications
+
+            </a>
+
+
+            <a href="{% url 'logout' %}">
+
+                <span class="menu-icon">↪</span>
+
+                Logout
+
+            </a>
+
+
+        </div>
+
+    </div>
+
+
+
+    <!-- MAIN -->
+
+    <div class="main">
+
+
+        <div class="topbar">
+
+            <h1>
+                Vehicle Details
+            </h1>
+
+
+            <a href="{% url 'my_vehicles' %}" class="back-btn">
+
+                ← Back to My Vehicles
+
+            </a>
+
+        </div>
+
+
+
+        <div class="content">
+
+
+            <div class="vehicle-card">
+
+
+                <!-- HEADER -->
+
+                <div class="vehicle-header">
+
+
+                    <div>
+
+                        <h2>
+                            {{ vehicle.registration_number }}
+                        </h2>
+
+                        <p>
+                            {{ vehicle.make }}
+                            {{ vehicle.model }}
+                        </p>
+
+                    </div>
+
+
+                    <div class="vehicle-icon">
+
+                        🚗
+
+                    </div>
+
+
+                </div>
+
+
+
+                <!-- VEHICLE DETAILS -->
+
+                <div class="details-grid">
+
+
+                    <div class="detail-box">
+
+                        <div class="detail-label">
+                            Registration Number
+                        </div>
+
+                        <div class="detail-value">
+                            {{ vehicle.registration_number }}
+                        </div>
+
+                    </div>
+
+
+                    <div class="detail-box">
+
+                        <div class="detail-label">
+                            Vehicle Type
+                        </div>
+
+                        <div class="detail-value">
+                            {{ vehicle.vehicle_type }}
+                        </div>
+
+                    </div>
+
+
+                    <div class="detail-box">
+
+                        <div class="detail-label">
+                            Manufacturer / Make
+                        </div>
+
+                        <div class="detail-value">
+                            {{ vehicle.make }}
+                        </div>
+
+                    </div>
+
+
+                    <div class="detail-box">
+
+                        <div class="detail-label">
+                            Model
+                        </div>
+
+                        <div class="detail-value">
+                            {{ vehicle.model }}
+                        </div>
+
+                    </div>
+
+
+                    <div class="detail-box">
+
+                        <div class="detail-label">
+                            Color
+                        </div>
+
+                        <div class="detail-value">
+                            {{ vehicle.color }}
+                        </div>
+
+                    </div>
+
+
+                    <div class="detail-box">
+
+                        <div class="detail-label">
+                            Year of Manufacture
+                        </div>
+
+                        <div class="detail-value">
+                            {{ vehicle.year }}
+                        </div>
+
+                    </div>
+
+
+                    <div class="detail-box">
+
+                        <div class="detail-label">
+                            Chassis Number
+                        </div>
+
+                        <div class="detail-value">
+                            {{ vehicle.chassis_number }}
+                        </div>
+
+                    </div>
+
+
+                    <div class="detail-box">
+
+                        <div class="detail-label">
+                            Engine Number
+                        </div>
+
+                        <div class="detail-value">
+                            {{ vehicle.engine_number }}
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+
+
+                <!-- REPORTS -->
+
+                <div class="reports-section">
+
+
+                    <h3>
+                        Stolen Vehicle Reports
+                    </h3>
+
+
+                    {% for report in reports %}
+
+                    <div class="report-box">
+
+
+                        <div class="report-row">
+
+
+                            <div>
+
+                                <strong>
+                                    Theft Date:
+                                </strong>
+
+                                {{ report.theft_date }}
+
+                                <br>
+
+                                <small>
+                                    {{ report.theft_location }}
+                                </small>
+
+                            </div>
+
+
+                            <span class="status">
+
+                                {{ report.status }}
+
+                            </span>
+
+
+                        </div>
+
+
+                    </div>
+
+
+                    {% empty %}
+
+                    <div class="no-reports">
+
+                        No stolen vehicle reports have been
+                        submitted for this vehicle.
+
+                    </div>
+
+                    {% endfor %}
+
+
+                </div>
+
+
+
+                <!-- BACK BUTTON -->
+
+                <div class="bottom-buttons">
+
+                    <a href="{% url 'my_vehicles' %}" class="back-button">
+
+                        ← Back to My Vehicles
+
+                    </a>
+
+
+                    <a href="{% url 'report_vehicle' %}?vehicle={{ vehicle.id }}" class="report-button">
+
+                        ⚠ Report This Vehicle as Stolen
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+</body>
+
+</html>

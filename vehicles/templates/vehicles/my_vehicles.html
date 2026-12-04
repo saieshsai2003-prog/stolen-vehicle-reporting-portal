@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Vehicles - Stolen Vehicle Portal</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+
+        body {
+            background: #f4f7fb;
+            min-height: 100vh;
+        }
+
+
+        /* =========================
+           SIDEBAR
+        ========================= */
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: #071b3a;
+            color: white;
+            padding: 22px 14px;
+            overflow-y: auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 10px 12px 25px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            margin-bottom: 25px;
+        }
+
+        .logo-symbol {
+            width: 38px;
+            height: 38px;
+            border-radius: 9px;
+            background: #1769d2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+        }
+
+        /* USER AREA */
+
+        .user-info {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .user-icon {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: #1769d2;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .user-info h3 {
+            font-size: 15px;
+            color: white;
+        }
+
+        .user-info p {
+            font-size: 12px;
+            color: #9fb2cc;
+            margin-top: 5px;
+        }
+
+        /* MENU */
+
+        .menu {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .menu a,
+        .notification-btn {
+            width: 100%;
+            min-height: 46px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: #dce7f5;
+            padding: 11px 14px;
+            border-radius: 8px;
+            transition: 0.2s;
+            font-size: 13px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .menu a:hover,
+        .notification-btn:hover {
+            background: #12345f;
+            color: white;
+        }
+
+        .menu a.active {
+            background: #1769d2;
+            color: white;
+            box-shadow: 0 4px 10px rgba(23, 105, 210, 0.25);
+        }
+
+        .menu-icon {
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* CSS ICONS */
+
+        .icon-home::before {
+            content: "⌂";
+            font-size: 21px;
+        }
+
+        .icon-profile::before {
+            content: "●";
+            font-size: 15px;
+        }
+
+        .icon-car::before {
+            content: "▰";
+            font-size: 18px;
+        }
+
+        .icon-report::before {
+            content: "!";
+            width: 18px;
+            height: 18px;
+            border: 2px solid currentColor;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .icon-file::before {
+            content: "▤";
+            font-size: 20px;
+        }
+
+        .icon-bell::before {
+            content: "●";
+            font-size: 14px;
+        }
+
+        .icon-logout::before {
+            content: "→";
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        /* =========================
+           MAIN
+        ========================= */
+
+        .main {
+            margin-left: 250px;
+            min-height: 100vh;
+        }
+
+
+        .topbar {
+            height: 70px;
+
+            background: white;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 35px;
+
+            border-bottom:
+                1px solid #e5eaf0;
+        }
+
+
+        .topbar h1 {
+            color: #172b4d;
+            font-size: 21px;
+        }
+
+
+        .content {
+            padding: 30px 35px;
+        }
+
+
+        /* =========================
+           PAGE HEADER
+        ========================= */
+
+        .page-header {
+            display: flex;
+
+            justify-content: space-between;
+            align-items: center;
+
+            margin-bottom: 25px;
+        }
+
+
+        .page-header h2 {
+            color: #172b4d;
+            font-size: 20px;
+        }
+
+
+        .page-header p {
+            color: #718096;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+
+        /* =========================
+           ADD VEHICLE BUTTON
+        ========================= */
+
+        .add-btn {
+            background: #1769d2;
+
+            color: white;
+
+            text-decoration: none;
+
+            padding: 11px 18px;
+
+            border-radius: 7px;
+
+            font-size: 13px;
+
+            font-weight: 600;
+
+            transition: 0.3s;
+        }
+
+
+        .add-btn:hover {
+            background: #0f56b0;
+
+            transform: translateY(-1px);
+
+            box-shadow:
+                0 5px 15px rgba(23, 105, 210, 0.25);
+        }
+
+
+        /* =========================
+           TABLE CARD
+        ========================= */
+
+        .card {
+            background: white;
+
+            border-radius: 12px;
+
+            box-shadow:
+                0 5px 20px rgba(15, 35, 60, 0.06);
+
+            overflow: hidden;
+        }
+
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+
+        table {
+            width: 100%;
+
+            border-collapse: collapse;
+
+            min-width: 750px;
+        }
+
+
+        th {
+            background: #f8fafc;
+
+            color: #475569;
+
+            font-size: 12px;
+
+            font-weight: 700;
+
+            text-align: left;
+
+            padding: 15px 18px;
+
+            border-bottom:
+                1px solid #e5eaf0;
+        }
+
+
+        td {
+            padding: 16px 18px;
+
+            color: #334155;
+
+            font-size: 13px;
+
+            border-bottom:
+                1px solid #edf0f4;
+        }
+
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+
+        tr {
+            transition: 0.2s;
+        }
+
+
+        tr:hover {
+            background: #f8fbff;
+        }
+
+
+        /* =========================
+           VEHICLE DETAILS
+        ========================= */
+
+        .registration {
+            font-weight: 700;
+
+            color: #172b4d;
+        }
+
+
+        .vehicle-name {
+            font-weight: 600;
+        }
+
+
+        .vehicle-type {
+            display: inline-block;
+
+            padding: 5px 9px;
+
+            border-radius: 20px;
+
+            background: #eaf3ff;
+
+            color: #1769d2;
+
+            font-size: 11px;
+
+            font-weight: 600;
+        }
+
+
+        /* =========================
+           VIEW DETAILS BUTTON
+        ========================= */
+
+        .action-btn {
+            display: inline-flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            gap: 6px;
+
+            padding: 8px 15px;
+
+            border-radius: 8px;
+
+            background: #1769d2;
+
+            color: white;
+
+            text-decoration: none;
+
+            font-size: 12px;
+
+            font-weight: 600;
+
+            transition: all 0.25s ease;
+
+            box-shadow:
+                0 3px 8px rgba(23, 105, 210, 0.18);
+        }
+
+
+        .action-btn:hover {
+            background: #0f56b0;
+
+            color: white;
+
+            transform: translateY(-2px);
+
+            box-shadow:
+                0 6px 14px rgba(23, 105, 210, 0.25);
+        }
+
+        .remove-btn {
+            display: inline-flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            padding: 8px 15px;
+
+            border-radius: 8px;
+
+            background: #dc2626;
+
+            color: white;
+
+            border: none;
+
+            text-decoration: none;
+
+            font-size: 12px;
+
+            font-weight: 600;
+
+            cursor: pointer;
+
+            transition: all 0.25s ease;
+
+            box-shadow:
+                0 3px 8px rgba(220, 38, 38, 0.18);
+        }
+
+
+        .remove-btn:hover {
+            background: #b91c1c;
+
+            color: white;
+
+            transform: translateY(-2px);
+
+            box-shadow:
+                0 6px 14px rgba(220, 38, 38, 0.25);
+        }
+
+        .action-buttons {
+            display: flex;
+
+            align-items: center;
+
+            gap: 8px;
+
+            flex-wrap: wrap;
+        }
+
+
+        /* =========================
+           EMPTY STATE
+        ========================= */
+
+        .empty-state {
+            text-align: center;
+
+            padding: 70px 20px;
+        }
+
+
+        .empty-icon {
+            width: 70px;
+            height: 70px;
+
+            margin: 0 auto 18px;
+
+            border-radius: 50%;
+
+            background: #eaf3ff;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 30px;
+        }
+
+
+        .empty-state h3 {
+            color: #172b4d;
+
+            font-size: 18px;
+
+            margin-bottom: 8px;
+        }
+
+
+        .empty-state p {
+            color: #718096;
+
+            font-size: 13px;
+
+            margin-bottom: 22px;
+        }
+
+
+        /* =========================
+           MOBILE
+        ========================= */
+
+        @media (max-width: 650px) {
+
+            .sidebar {
+                display: none;
+            }
+
+
+            .main {
+            margin-left: 250px;
+            min-height: 100vh;
+        }
+
+
+            .content {
+                padding: 20px;
+            }
+
+
+            .topbar {
+                padding: 0 20px;
+            }
+
+
+            .page-header {
+                align-items: flex-start;
+
+                gap: 15px;
+
+                flex-direction: column;
+            }
+
+
+            .add-btn {
+                display: inline-block;
+            }
+
+        }
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =========================
+         SIDEBAR
+    ========================= -->
+
+    <div class="sidebar">
+
+        <div class="logo">
+            <div class="logo-symbol">SV</div>
+            <span>Stolen Vehicle Portal</span>
+        </div>
+
+        <div class="user-info">
+
+            <div class="user-icon">
+                {{ user.username|first|upper }}
+            </div>
+
+            <h3>
+                {{ user.get_full_name|default:user.username }}
+            </h3>
+
+            <p>
+                Vehicle Owner
+            </p>
+
+        </div>
+
+        <div class="menu">
+
+            <a href="{% url 'user_dashboard' %}">
+                <span class="menu-icon icon-home"></span>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="{% url 'user_profile' %}">
+                <span class="menu-icon icon-profile"></span>
+                <span>My Profile</span>
+            </a>
+
+            <a href="{% url 'my_vehicles' %}" class="active">
+                <span class="menu-icon icon-car"></span>
+                <span>My Vehicles</span>
+            </a>
+
+            <a href="{% url 'report_vehicle' %}">
+                <span class="menu-icon icon-report"></span>
+                <span>Report Stolen Vehicle</span>
+            </a>
+
+            <a href="{% url 'my_reports' %}">
+                <span class="menu-icon icon-file"></span>
+                <span>My Reports</span>
+            </a>
+
+            <button type="button" class="notification-btn" onclick="toggleNotifications()">
+
+                <span class="menu-icon icon-bell"></span>
+
+                <span>Notifications</span>
+
+                {% if unread_count > 0 %}
+                <span class="notification-count">
+                    {{ unread_count }}
+                </span>
+                {% endif %}
+
+            </button>
+
+            <a href="{% url 'logout' %}">
+                <span class="menu-icon icon-logout"></span>
+                <span>Logout</span>
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         MAIN CONTENT
+    ========================= -->
+
+    <div class="main">
+
+
+        <div class="topbar">
+            <h1>
+                My Vehicles
+            </h1>
+            <a href="{% url 'add_vehicle' %}" class="add-btn" style="background: #071b3a; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px;">
+                + Add Vehicle
+            </a>
+        </div>
+
+
+        <!-- CONTENT -->
+
+        <div class="content">
+
+
+            <!-- TABLE CARD -->
+
+            <div class="card">
+
+
+                {% if vehicles %}
+
+
+                <div class="table-wrapper">
+
+
+                    <table>
+
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    Registration Number
+                                </th>
+
+
+                                <th>
+                                    Vehicle
+                                </th>
+
+
+                                <th>
+                                    Type
+                                </th>
+
+
+                                <th>
+                                    Color
+                                </th>
+
+
+                                <th>
+                                    Year
+                                </th>
+
+
+                                <th>
+                                    Action
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+
+                            {% for vehicle in vehicles %}
+
+
+                            <tr>
+
+
+                                <td>
+
+                                    <span class="registration">
+
+                                        {{ vehicle.registration_number }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="vehicle-name">
+
+                                        {{ vehicle.make }}
+                                        {{ vehicle.model }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="vehicle-type">
+
+                                        {{ vehicle.vehicle_type }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    {{ vehicle.color }}
+
+                                </td>
+
+
+                                <td>
+
+                                    {{ vehicle.year }}
+
+                                </td>
+
+
+                                <td>
+
+                                    <div class="action-buttons">
+
+                                        <!-- VIEW DETAILS -->
+
+                                        <a href="{% url 'vehicle_detail' vehicle.id %}" class="action-btn">
+
+                                            View Details
+
+                                        </a>
+
+
+                                        <!-- REMOVE VEHICLE -->
+
+                                        <form method="post" action="{% url 'remove_vehicle' vehicle.id %}"
+                                            style="display: inline;">
+
+                                            {% csrf_token %}
+
+                                            <button type="submit" class="remove-btn"
+                                                data-registration="{{ vehicle.registration_number }}"
+                                                data-has-report="{% if vehicle.reports.exists %}true{% else %}false{% endif %}"
+                                                onclick="return confirmRemoveVehicle(this);">
+
+                                                Remove
+
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                </td>
+
+                                </td>
+
+
+                            </tr>
+
+
+                            {% endfor %}
+
+
+                        </tbody>
+
+
+                    </table>
+
+
+                </div>
+
+
+                {% else %}
+
+
+                <!-- EMPTY STATE -->
+
+                <div class="empty-state">
+
+
+                    <div class="empty-icon">
+                        🚗
+                    </div>
+
+
+                    <h3>
+                        No Vehicles Added
+                    </h3>
+
+
+                    <p>
+                        You haven't added any vehicles to
+                        your account yet.
+                    </p>
+
+
+                    <a href="{% url 'add_vehicle' %}" class="add-btn">
+
+                        + Add Your First Vehicle
+
+                    </a>
+
+
+                </div>
+
+
+                {% endif %}
+
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+    <script>
+
+        function confirmRemoveVehicle(button) {
+
+            const registrationNumber =
+                button.getAttribute("data-registration");
+
+            const hasReport =
+                button.getAttribute("data-has-report") === "true";
+
+
+            /*
+             * VEHICLE ALREADY HAS A STOLEN REPORT
+             */
+
+            if (hasReport) {
+
+                alert(
+                    "⚠️ VEHICLE ALREADY REPORTED AS STOLEN\n\n" +
+
+                    "Vehicle: " +
+                    registrationNumber +
+                    "\n\n" +
+
+                    "This vehicle has already been reported " +
+                    "as stolen.\n\n" +
+
+                    "The vehicle cannot be removed because " +
+                    "the stolen vehicle report history must " +
+                    "be preserved."
+                );
+
+                return false;
+            }
+
+
+            /*
+             * VEHICLE HAS NO REPORT
+             */
+
+            return confirm(
+                "Are you sure you want to remove vehicle " +
+                registrationNumber +
+                "?"
+            );
+
+        }
+
+    </script>
+
+</body>
+
+</html>

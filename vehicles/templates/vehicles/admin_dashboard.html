@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f0f2f5;
+            color: #1f2937;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* =========================
+           SIDEBAR
+        ========================= */
+
+        .sidebar {
+            width: 260px;
+            min-height: 100vh;
+            background: #111827;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 100;
+        }
+
+        .sidebar-logo {
+            padding: 28px 24px 20px;
+            border-bottom: 1px solid #1f2937;
+        }
+
+        .sidebar-logo h2 {
+            font-size: 20px;
+            font-weight: 800;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-logo p {
+            color: #6b7280;
+            font-size: 12px;
+            margin-top: 4px;
+            padding-left: 34px;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 20px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: #4b5563;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 10px 10px 6px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            color: #9ca3af;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item:hover {
+            background: #1f2937;
+            color: white;
+        }
+
+        .nav-item.active {
+            background: #1d4ed8;
+            color: white;
+        }
+
+        .nav-item .icon {
+            font-size: 17px;
+            width: 22px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            padding: 16px 14px;
+            border-top: 1px solid #1f2937;
+        }
+
+        .logout-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            color: #f87171;
+            transition: all 0.2s ease;
+        }
+
+        .logout-link:hover {
+            background: #450a0a;
+            color: #fca5a5;
+        }
+
+        /* =========================
+           MAIN CONTENT
+        ========================= */
+
+        .main {
+            margin-left: 260px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background: white;
+            padding: 18px 35px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #e5e7eb;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .topbar h1 {
+            font-size: 24px;
+            font-weight: 800;
+            color: #111827;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .welcome-badge {
+            background: #f3f4f6;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .content {
+            padding: 30px 35px;
+        }
+
+        /* =========================
+           STAT CARDS
+        ========================= */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 14px;
+            padding: 22px 20px;
+            border: 1px solid #f3f4f6;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+        }
+
+        .stat-icon {
+            font-size: 26px;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 34px;
+            font-weight: 800;
+            color: #1d4ed8;
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        /* =========================
+           MESSAGES SECTION
+        ========================= */
+
+        .section-card {
+            background: white;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.04);
+            overflow: hidden;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 25px;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .section-header h2 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 3px;
+        }
+
+        .section-header p {
+            font-size: 13px;
+            color: #9ca3af;
+        }
+
+        .message-count {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .message-count strong {
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        /* =========================
+           MESSAGE TABLE
+        ========================= */
+
+        .messages-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .messages-table {
+            width: 100%;
+            min-width: 900px;
+            border-collapse: collapse;
+        }
+
+        .messages-table th {
+            background: #f8fafc;
+            color: #374151;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 700;
+            text-align: left;
+            padding: 13px 20px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .messages-table td {
+            padding: 15px 20px;
+            font-size: 13px;
+            color: #4b5563;
+            border-bottom: 1px solid #f3f4f6;
+            vertical-align: middle;
+        }
+
+        .messages-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .messages-table tr.unread {
+            background: #f0f7ff;
+        }
+
+        .messages-table tr.unread td:first-child {
+            border-left: 4px solid #1d4ed8;
+        }
+
+        .sender-name {
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .sender-email {
+            color: #6b7280;
+            word-break: break-word;
+        }
+
+        .message-subject {
+            color: #1d4ed8;
+            font-weight: 600;
+        }
+
+        .message-content {
+            color: #4b5563;
+            line-height: 1.5;
+            max-width: 280px;
+        }
+
+        .message-date {
+            color: #6b7280;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .message-date small {
+            color: #9ca3af;
+        }
+
+        /* =========================
+           BADGES & BUTTONS
+        ========================= */
+
+        .new-badge {
+            display: inline-block;
+            margin-left: 5px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: #dc2626;
+            color: white;
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+        .replied-badge {
+            display: inline-block;
+            background: #dcfce7;
+            color: #15803d;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .reply-btn {
+            border: none;
+            background: #1d4ed8;
+            color: white;
+            padding: 7px 14px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .reply-btn:hover {
+            background: #1e40af;
+            transform: translateY(-1px);
+        }
+
+        /* =========================
+           NO MESSAGES
+        ========================= */
+
+        .no-messages {
+            text-align: center;
+            padding: 50px 20px;
+        }
+
+        .no-message-icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+            color: #d1d5db;
+        }
+
+        .no-messages h3 {
+            color: #374151;
+            margin: 0 0 6px 0;
+        }
+
+        .no-messages p {
+            color: #9ca3af;
+            font-size: 13px;
+        }
+
+        /* =========================
+           REPLY MODAL
+        ========================= */
+
+        .reply-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.60);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .reply-box {
+            width: 100%;
+            max-width: 550px;
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.30);
+            animation: popupAnimation 0.2s ease;
+        }
+
+        @keyframes popupAnimation {
+            from { opacity: 0; transform: translateY(-15px) scale(0.98); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .reply-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .reply-header h2 {
+            color: #111827;
+            font-size: 20px;
+            margin: 0 0 4px 0;
+        }
+
+        .reply-header p {
+            color: #6b7280;
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .close-btn {
+            border: none;
+            background: #f3f4f6;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 22px;
+            cursor: pointer;
+            color: #374151;
+            line-height: 32px;
+            padding: 0;
+        }
+
+        .close-btn:hover { background: #e5e7eb; }
+
+        .reply-subject {
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            color: #374151;
+            font-size: 13px;
+        }
+
+        .reply-box label {
+            display: block;
+            color: #374151;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .reply-box textarea {
+            width: 100%;
+            height: 150px;
+            resize: vertical;
+            padding: 13px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .reply-box textarea:focus {
+            border-color: #1d4ed8;
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.10);
+        }
+
+        .reply-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .cancel-btn {
+            border: 1px solid #d1d5db;
+            background: white;
+            color: #374151;
+            padding: 10px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .cancel-btn:hover { background: #f8fafc; }
+
+        .send-reply-btn {
+            border: none;
+            background: #1d4ed8;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 7px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .send-reply-btn:hover { background: #1e40af; }
+
+    </style>
+</head>
+<body>
+
+    <!-- =========================
+         SIDEBAR
+    ========================= -->
+
+    <div class="sidebar">
+
+        <div class="sidebar-logo">
+            <h2>🛡️ Admin Portal</h2>
+            <p>Stolen Vehicle System</p>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <div class="nav-label">Overview</div>
+            <a href="{% url 'admin_dashboard' %}" class="nav-item active">
+                <span class="icon">📊</span> Dashboard
+            </a>
+
+            <div class="nav-label" style="margin-top: 8px;">Reports</div>
+            <a href="{% url 'admin_reports' %}" class="nav-item">
+                <span class="icon">📋</span> View All Reports
+            </a>
+
+            <div class="nav-label" style="margin-top: 8px;">Officers</div>
+            <a href="{% url 'add_officer' %}" class="nav-item">
+                <span class="icon">➕</span> Add New Officer
+            </a>
+            <a href="{% url 'manage_officers' %}" class="nav-item">
+                <span class="icon">👮</span> Manage Officers
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="{% url 'logout' %}" class="logout-link">
+                <span class="icon">🚪</span> Logout
+            </a>
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         MAIN CONTENT
+    ========================= -->
+
+    <div class="main">
+
+        <div class="topbar">
+            <h1>Dashboard</h1>
+            <div class="topbar-right">
+                <div class="welcome-badge">👋 Welcome, {{ user.username }}</div>
+            </div>
+        </div>
+
+        <div class="content">
+
+            <!-- =========================
+                 STATS GRID
+            ========================= -->
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-value">{{ total_users }}</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">👮</div>
+                    <div class="stat-value">{{ total_officers }}</div>
+                    <div class="stat-label">Total Officers</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">📋</div>
+                    <div class="stat-value">{{ total_reports }}</div>
+                    <div class="stat-label">Total Reports</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">⏳</div>
+                    <div class="stat-value">{{ pending_reports }}</div>
+                    <div class="stat-label">Pending Reports</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-value">{{ verified_reports }}</div>
+                    <div class="stat-label">Verified Reports</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">🚗</div>
+                    <div class="stat-value">{{ recovered_reports }}</div>
+                    <div class="stat-label">Recovered Vehicles</div>
+                </div>
+
+            </div>
+
+
+            <!-- =========================
+                 CONTACT MESSAGES
+            ========================= -->
+
+            <div class="section-card">
+
+                <div class="section-header">
+                    <div>
+                        <h2>Contact Messages</h2>
+                        <p>Messages received from portal users</p>
+                    </div>
+                    <div class="message-count">
+                        <strong>{{ unread_messages }}</strong>
+                        <span>Unread</span>
+                    </div>
+                </div>
+
+                {% if recent_messages %}
+
+                <div class="messages-table-wrapper">
+                    <table class="messages-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Subject</th>
+                                <th>Message</th>
+                                <th>Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for message in recent_messages %}
+                            <tr {% if not message.is_read %}class="unread"{% endif %}>
+
+                                <td>
+                                    <div class="sender-name">
+                                        {{ message.name }}
+                                        {% if not message.is_read %}
+                                        <span class="new-badge">NEW</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="sender-email">{{ message.email }}</div>
+                                </td>
+
+                                <td>
+                                    <div class="message-subject">{{ message.subject }}</div>
+                                </td>
+
+                                <td>
+                                    <div class="message-content">{{ message.message|truncatechars:80 }}</div>
+                                </td>
+
+                                <td>
+                                    <div class="message-date">
+                                        {{ message.created_at|date:"d M Y" }}<br>
+                                        <small>{{ message.created_at|date:"h:i A" }}</small>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    {% if message.admin_reply %}
+                                        <span class="replied-badge">REPLIED</span>
+                                    {% else %}
+                                        <button type="button" class="reply-btn" onclick="openReplyBox('{{ message.id }}', '{{ message.name|escapejs }}', '{{ message.subject|escapejs }}')">
+                                            Reply
+                                        </button>
+                                    {% endif %}
+                                </td>
+
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% else %}
+
+                <div class="no-messages">
+                    <div class="no-message-icon">✉️</div>
+                    <h3>No Messages</h3>
+                    <p>No contact messages have been received yet.</p>
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- =========================
+         REPLY POPUP
+    ========================= -->
+
+    <div id="replyModal" class="reply-modal">
+        <div class="reply-box">
+
+            <div class="reply-header">
+                <div>
+                    <h2>Reply to User</h2>
+                    <p id="replyUser">User</p>
+                </div>
+                <button type="button" class="close-btn" onclick="closeReplyBox()">×</button>
+            </div>
+
+            <form id="replyForm" method="post">
+                {% csrf_token %}
+
+                <div class="reply-subject">
+                    <strong>Subject:</strong> <span id="replySubject"></span>
+                </div>
+
+                <label for="replyMessage">Your Reply</label>
+                <textarea id="replyMessage" name="reply" placeholder="Write your reply to the user..." required></textarea>
+
+                <div class="reply-actions">
+                    <button type="button" class="cancel-btn" onclick="closeReplyBox()">Cancel</button>
+                    <button type="submit" class="send-reply-btn">Send Reply</button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+
+    <!-- =========================
+         JAVASCRIPT
+    ========================= -->
+
+    <script>
+
+        function openReplyBox(messageId, userName, subject) {
+            const modal   = document.getElementById("replyModal");
+            const form    = document.getElementById("replyForm");
+            const user    = document.getElementById("replyUser");
+            const subEl   = document.getElementById("replySubject");
+            const textarea= document.getElementById("replyMessage");
+
+            user.textContent  = "Replying to: " + userName;
+            subEl.textContent = subject;
+            form.action       = "/reply-contact/" + messageId + "/";
+            textarea.value    = "";
+            modal.style.display = "flex";
+            setTimeout(function () { textarea.focus(); }, 100);
+        }
+
+        function closeReplyBox() {
+            document.getElementById("replyModal").style.display = "none";
+        }
+
+        window.addEventListener("click", function (event) {
+            const modal = document.getElementById("replyModal");
+            if (event.target === modal) { closeReplyBox(); }
+        });
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") { closeReplyBox(); }
+        });
+
+    </script>
+
+</body>
+</html>

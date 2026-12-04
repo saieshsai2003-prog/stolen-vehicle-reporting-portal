@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Report Stolen Vehicle</title>
+
+    <!-- Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <!-- MapLibre GL -->
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+
+        body {
+            background: #f4f7fb;
+            min-height: 100vh;
+        }
+
+/* =========================
+           SIDEBAR
+        ========================= */
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: #071b3a;
+            color: white;
+            padding: 22px 14px;
+            overflow-y: auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 10px 12px 25px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            margin-bottom: 25px;
+        }
+
+        .logo-symbol {
+            width: 38px;
+            height: 38px;
+            border-radius: 9px;
+            background: #1769d2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+        }
+
+        /* USER AREA */
+
+        .user-info {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .user-icon {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: #1769d2;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .user-info h3 {
+            font-size: 15px;
+            color: white;
+        }
+
+        .user-info p {
+            font-size: 12px;
+            color: #9fb2cc;
+            margin-top: 5px;
+        }
+
+        /* MENU */
+
+        .menu {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .menu a,
+        .notification-btn {
+            width: 100%;
+            min-height: 46px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: #dce7f5;
+            padding: 11px 14px;
+            border-radius: 8px;
+            transition: 0.2s;
+            font-size: 13px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .menu a:hover,
+        .notification-btn:hover {
+            background: #12345f;
+            color: white;
+        }
+
+        .menu a.active {
+            background: #1769d2;
+            color: white;
+            box-shadow: 0 4px 10px rgba(23, 105, 210, 0.25);
+        }
+
+        .menu-icon {
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* CSS ICONS */
+
+        .icon-home::before {
+            content: "⌂";
+            font-size: 21px;
+        }
+
+        .icon-profile::before {
+            content: "●";
+            font-size: 15px;
+        }
+
+        .icon-car::before {
+            content: "▰";
+            font-size: 18px;
+        }
+
+        .icon-report::before {
+            content: "!";
+            width: 18px;
+            height: 18px;
+            border: 2px solid currentColor;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .icon-file::before {
+            content: "▤";
+            font-size: 20px;
+        }
+
+        .icon-bell::before {
+            content: "●";
+            font-size: 14px;
+        }
+
+        .icon-logout::before {
+            content: "→";
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        /* =========================
+           MAIN
+        ========================= */
+
+        .main {
+            margin-left: 250px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 70px;
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 35px;
+        }
+
+        .topbar h1 {
+            color: #172b4d;
+            font-size: 21px;
+        }
+
+        .content {
+            padding: 30px 35px;
+        }
+
+
+
+        .container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(15, 35, 60, 0.06);
+        }
+
+
+        h1 {
+            color: #172b4d;
+            font-size: 25px;
+            margin-bottom: 8px;
+        }
+
+
+        .subtitle {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+
+        /* ERROR */
+
+        .error-box {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+            padding: 12px 15px;
+            border-radius: 7px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+
+        /* MODE */
+
+        .mode-section {
+            margin-bottom: 25px;
+        }
+
+
+        .mode-section h2 {
+            color: #172b4d;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+
+        .mode-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+
+        .mode-option {
+            border: 1px solid #d5dce5;
+            border-radius: 9px;
+            padding: 18px;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+
+        .mode-option:hover {
+            border-color: #1769d2;
+            background: #f8fbff;
+        }
+
+
+        .mode-option.active {
+            border-color: #1769d2;
+            background: #f0f6ff;
+        }
+
+
+        .mode-option input {
+            margin-right: 8px;
+        }
+
+
+        .mode-title {
+            color: #172b4d;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+
+        .mode-description {
+            color: #718096;
+            font-size: 12px;
+            margin-top: 7px;
+            margin-left: 23px;
+        }
+
+
+        /* SECTIONS */
+
+        .section {
+            border: 1px solid #e5eaf0;
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 25px;
+        }
+
+
+        .section h2 {
+            color: #172b4d;
+            font-size: 18px;
+            margin-bottom: 18px;
+        }
+
+
+        /* EXISTING VEHICLE */
+
+        .existing-section {
+            display: none;
+        }
+
+
+        .vehicle-select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d5dce5;
+            border-radius: 7px;
+            font-size: 13px;
+            outline: none;
+            background: white;
+        }
+
+
+        .vehicle-select:focus {
+            border-color: #1769d2;
+            box-shadow: 0 0 0 3px rgba(23, 105, 210, 0.10);
+        }
+
+
+        .selected-info {
+            margin-top: 18px;
+            display: none;
+        }
+
+
+        .vehicle-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+
+        .vehicle-field {
+            background: #f8fafc;
+            border: 1px solid #e5eaf0;
+            border-radius: 7px;
+            padding: 13px;
+        }
+
+
+        .vehicle-label {
+            color: #718096;
+            font-size: 11px;
+            margin-bottom: 5px;
+        }
+
+
+        .vehicle-value {
+            color: #172b4d;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+
+        /* MANUAL */
+
+        .manual-section {
+            display: none;
+        }
+
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+
+        label {
+            color: #334155;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d5dce5;
+            border-radius: 7px;
+            outline: none;
+            font-size: 13px;
+            color: #1e293b;
+            background: white;
+        }
+
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #1769d2;
+            box-shadow: 0 0 0 3px rgba(23, 105, 210, 0.10);
+        }
+
+
+        textarea {
+            min-height: 130px;
+            resize: vertical;
+        }
+
+
+        #id_registration_number,
+        #id_make,
+        #id_model,
+        #id_color,
+        #id_chassis_number,
+        #id_engine_number {
+            text-transform: uppercase;
+        }
+
+
+        .errorlist {
+            list-style: none;
+            color: #dc2626;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+
+        /* REPORT DETAILS */
+
+        .report-section {
+            margin-top: 25px;
+        }
+
+        .location-btn {
+            margin-top: 8px;
+            width: fit-content;
+            background: #1769d2;
+            color: white;
+            border: 1px solid #1769d2;
+            padding: 9px 15px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .location-btn:hover {
+            background: #0f56b0;
+            border-color: #0f56b0;
+            transform: translateY(-1px);
+        }
+
+        .location-status {
+            margin-top: 7px;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .coordinates-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .coordinate-field {
+            background: #f8fafc;
+            border: 1px solid #e5eaf0;
+            border-radius: 7px;
+            padding: 12px;
+        }
+
+        .coordinate-label {
+            display: block;
+            color: #718096;
+            font-size: 11px;
+            margin-bottom: 5px;
+        }
+
+        .coordinate-value {
+            color: #172b4d;
+            font-size: 13px;
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        #locationMap {
+            width: 100%;
+            height: 320px;
+            margin-top: 16px;
+            border: 1px solid #d5dce5;
+            border-radius: 9px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .map-note {
+            margin-top: 8px;
+            color: #718096;
+            font-size: 11px;
+        }
+
+        @media (max-width: 700px) {
+            .coordinates-box {
+                grid-template-columns: 1fr;
+            }
+
+            #locationMap {
+                height: 260px;
+            }
+        }
+
+        /* BUTTONS */
+
+        .buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #edf0f4;
+        }
+
+
+        .back-btn {
+            text-decoration: none;
+            background: white;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+            padding: 12px 22px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+
+        .reset-btn {
+            background: white;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+            padding: 12px 22px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+
+        .report-btn {
+            background: #dc2626;
+            color: white;
+            border: 1px solid #dc2626;
+            padding: 12px 24px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+
+        .report-btn:hover {
+            background: #b91c1c;
+            border-color: #b91c1c;
+            transform: translateY(-1px);
+        }
+
+
+        @media (max-width: 700px) {
+
+            .mode-options,
+            .vehicle-grid,
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+
+            .buttons {
+                flex-direction: column;
+            }
+
+
+            .back-btn,
+            .reset-btn,
+            .report-btn {
+                text-align: center;
+                width: 100%;
+            }
+
+        }
+    </style>
+
+</head>
+
+
+<body>
+<!-- =========================
+         SIDEBAR
+    ========================= -->
+
+    <div class="sidebar">
+
+        <div class="logo">
+            <div class="logo-symbol">SV</div>
+            <span>Stolen Vehicle Portal</span>
+        </div>
+
+        <div class="user-info">
+
+            <div class="user-icon">
+                {{ user.username|first|upper }}
+            </div>
+
+            <h3>
+                {{ user.get_full_name|default:user.username }}
+            </h3>
+
+            <p>
+                Vehicle Owner
+            </p>
+
+        </div>
+
+        <div class="menu">
+
+            <a href="{% url 'user_dashboard' %}">
+                <span class="menu-icon icon-home"></span>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="{% url 'user_profile' %}">
+                <span class="menu-icon icon-profile"></span>
+                <span>My Profile</span>
+            </a>
+
+            <a href="{% url 'my_vehicles' %}">
+                <span class="menu-icon icon-car"></span>
+                <span>My Vehicles</span>
+            </a>
+
+            <a href="{% url 'report_vehicle' %}" class="active">
+                <span class="menu-icon icon-report"></span>
+                <span>Report Stolen Vehicle</span>
+            </a>
+
+            <a href="{% url 'my_reports' %}">
+                <span class="menu-icon icon-file"></span>
+                <span>My Reports</span>
+            </a>
+
+            <button type="button" class="notification-btn" onclick="toggleNotifications()">
+
+                <span class="menu-icon icon-bell"></span>
+
+                <span>Notifications</span>
+
+                {% if unread_count > 0 %}
+                <span class="notification-count">
+                    {{ unread_count }}
+                </span>
+                {% endif %}
+
+            </button>
+
+            <a href="{% url 'logout' %}">
+                <span class="menu-icon icon-logout"></span>
+                <span>Logout</span>
+            </a>
+
+        </div>
+
+    </div>
+
+
+    
+    <!-- =========================
+         MAIN CONTENT
+    ========================= -->
+    <div class="main">
+        <div class="topbar">
+            <h1>Report Stolen Vehicle</h1>
+        </div>
+        <div class="content">
+
+<div class="container">
+
+
+        <div class="card">
+
+
+            <h1>
+                Report Stolen Vehicle
+            </h1>
+
+
+            <p class="subtitle">
+                Report a vehicle from your account or enter its details manually.
+            </p>
+
+
+            {% if error %}
+
+            <div class="error-box">
+                {{ error }}
+            </div>
+
+            {% endif %}
+
+
+            <form method="post" enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+
+                <!-- VEHICLE MODE -->
+
+                <div class="mode-section">
+
+                    <h2>
+                        Select Vehicle
+                    </h2>
+
+
+                    <div class="mode-options">
+
+
+                        <label class="mode-option" id="existingOption">
+
+                            <input type="radio" name="vehicle_mode" value="existing" onclick="showExisting()">
+
+                            <span class="mode-title">
+                                Select from My Vehicles
+                            </span>
+
+                            <div class="mode-description">
+                                Report a vehicle that is already added to your account.
+                            </div>
+
+                        </label>
+
+
+                        <label class="mode-option" id="manualOption">
+
+                            <input type="radio" name="vehicle_mode" value="manual" onclick="showManual()">
+
+                            <span class="mode-title">
+                                Enter Vehicle Manually
+                            </span>
+
+                            <div class="mode-description">
+                                Report a vehicle that has not been added to your account.
+                            </div>
+
+                        </label>
+
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- EXISTING VEHICLE -->
+
+                <div class="section existing-section" id="existingSection">
+
+
+                    <h2>
+                        Select Your Vehicle
+                    </h2>
+
+
+                    <select name="vehicle_id" id="vehicleSelect" class="vehicle-select" onchange="showVehicleDetails()">
+
+
+                        <option value="">
+                            -- Select Vehicle --
+                        </option>
+
+
+                        {% for vehicle in user_vehicles %}
+
+                        <option value="{{ vehicle.id }}">
+                            {{ vehicle.registration_number }}
+                            -
+                            {{ vehicle.make }}
+                            {{ vehicle.model }}
+                        </option>
+
+                        {% endfor %}
+
+
+                    </select>
+
+
+                    <div class="selected-info" id="selectedInfo">
+
+
+                        {% if selected_vehicle %}
+
+                        <div class="vehicle-grid">
+
+
+                            <div class="vehicle-field">
+
+                                <div class="vehicle-label">
+                                    Registration Number
+                                </div>
+
+                                <div class="vehicle-value">
+                                    {{ selected_vehicle.registration_number }}
+                                </div>
+
+                            </div>
+
+
+                            <div class="vehicle-field">
+
+                                <div class="vehicle-label">
+                                    Vehicle Type
+                                </div>
+
+                                <div class="vehicle-value">
+                                    {{ selected_vehicle.vehicle_type }}
+                                </div>
+
+                            </div>
+
+
+                            <div class="vehicle-field">
+
+                                <div class="vehicle-label">
+                                    Manufacturer / Make
+                                </div>
+
+                                <div class="vehicle-value">
+                                    {{ selected_vehicle.make }}
+                                </div>
+
+                            </div>
+
+
+                            <div class="vehicle-field">
+
+                                <div class="vehicle-label">
+                                    Model
+                                </div>
+
+                                <div class="vehicle-value">
+                                    {{ selected_vehicle.model }}
+                                </div>
+
+                            </div>
+
+
+                            <div class="vehicle-field">
+
+                                <div class="vehicle-label">
+                                    Color
+                                </div>
+
+                                <div class="vehicle-value">
+                                    {{ selected_vehicle.color }}
+                                </div>
+
+                            </div>
+
+
+                            <div class="vehicle-field">
+
+                                <div class="vehicle-label">
+                                    Year
+                                </div>
+
+                                <div class="vehicle-value">
+                                    {{ selected_vehicle.year }}
+                                </div>
+
+                            </div>
+
+
+                            <div class="vehicle-field">
+
+                                <div class="vehicle-label">
+                                    Chassis Number
+                                </div>
+
+                                <div class="vehicle-value">
+                                    {{ selected_vehicle.chassis_number }}
+                                </div>
+
+                            </div>
+
+
+                            <div class="vehicle-field">
+
+                                <div class="vehicle-label">
+                                    Engine Number
+                                </div>
+
+                                <div class="vehicle-value">
+                                    {{ selected_vehicle.engine_number }}
+                                </div>
+
+                            </div>
+
+
+                        </div>
+
+                        {% endif %}
+
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- MANUAL VEHICLE -->
+
+                <div class="section manual-section" id="manualSection">
+
+
+                    <h2>
+                        Enter Vehicle Details
+                    </h2>
+
+
+                    <div class="form-grid">
+
+
+                        <div class="form-group">
+
+                            <label>
+                                Registration Number
+                            </label>
+
+                            {{ vehicle_form.registration_number }}
+
+                            {{ vehicle_form.registration_number.errors }}
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label>
+                                Vehicle Type
+                            </label>
+
+                            {{ vehicle_form.vehicle_type }}
+
+                            {{ vehicle_form.vehicle_type.errors }}
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label>
+                                Manufacturer / Make
+                            </label>
+
+                            {{ vehicle_form.make }}
+
+                            {{ vehicle_form.make.errors }}
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label>
+                                Model
+                            </label>
+
+                            {{ vehicle_form.model }}
+
+                            {{ vehicle_form.model.errors }}
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label>
+                                Color
+                            </label>
+
+                            {{ vehicle_form.color }}
+
+                            {{ vehicle_form.color.errors }}
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label>
+                                Year of Manufacture
+                            </label>
+
+                            {{ vehicle_form.year }}
+
+                            {{ vehicle_form.year.errors }}
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label>
+                                Chassis Number
+                            </label>
+
+                            {{ vehicle_form.chassis_number }}
+
+                            {{ vehicle_form.chassis_number.errors }}
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label>
+                                Engine Number
+                            </label>
+
+                            {{ vehicle_form.engine_number }}
+
+                            {{ vehicle_form.engine_number.errors }}
+
+                        </div>
+
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- THEFT INFORMATION -->
+
+                <div class="section report-section">
+
+
+                    <h2>
+                        Theft Information
+                    </h2>
+
+
+                    <div class="form-grid">
+
+
+                        <div class="form-group">
+
+                            <label>
+                                Theft Date
+                            </label>
+
+                            {{ report_form.theft_date }}
+
+                            {{ report_form.theft_date.errors }}
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label>
+                                Theft Location
+                            </label>
+
+                            {{ report_form.theft_location }}
+
+                            <button type="button" class="location-btn" onclick="getExactLocation()">
+
+                                📍 Get Exact Location
+
+                            </button>
+
+                            <div id="locationStatus" class="location-status">
+
+                            </div>
+
+                            {{ report_form.theft_location.errors }}
+
+                        </div>
+
+
+                        <!-- GPS COORDINATES -->
+
+                        <input type="hidden" name="latitude" id="latitude">
+
+                        <input type="hidden" name="longitude" id="longitude">
+
+                        <div class="form-group full">
+
+                            <label>
+                                Location Coordinates
+                            </label>
+
+                            <div class="coordinates-box">
+
+                                <div class="coordinate-field">
+                                    <span class="coordinate-label">
+                                        Latitude
+                                    </span>
+
+                                    <span class="coordinate-value" id="latitudeDisplay">
+                                        Not captured
+                                    </span>
+                                </div>
+
+                                <div class="coordinate-field">
+                                    <span class="coordinate-label">
+                                        Longitude
+                                    </span>
+
+                                    <span class="coordinate-value" id="longitudeDisplay">
+                                        Not captured
+                                    </span>
+                                </div>
+
+                            </div>
+
+                            <div id="locationMap"></div>
+
+                            <div class="map-note">
+                                The marker shows the exact GPS position captured by your browser.
+                                The map uses OpenFreeMap. The human-readable place name is saved by
+                                Django using Google Geocoding when the report is submitted.
+                            </div>
+
+                        </div>
+
+
+                        <div class="form-group full">
+
+                            <label>
+                                Description
+                            </label>
+
+                            {{ report_form.description }}
+
+                            {{ report_form.description.errors }}
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label>
+                                Vehicle Image
+                            </label>
+
+                            {{ report_form.vehicle_image }}
+
+                            {{ report_form.vehicle_image.errors }}
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label>
+                                Supporting Document
+                            </label>
+
+                            {{ report_form.document }}
+
+                            {{ report_form.document.errors }}
+
+                        </div>
+
+
+                    </div>
+
+
+                    <div class="buttons">
+
+
+                        <a href="{% url 'user_dashboard' %}" class="back-btn">
+
+                            ← Cancel
+
+                        </a>
+
+
+                        <button type="reset" class="reset-btn">
+
+                            Reset
+
+                        </button>
+
+
+                        <button type="submit" class="report-btn">
+
+                            ⚠ Submit Stolen Vehicle Report
+
+                        </button>
+
+
+                    </div>
+
+
+                </div>
+
+
+            </form>
+
+
+        </div>
+
+    </div>
+
+
+
+    <!-- Leaflet -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- MapLibre GL -->
+    <script src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"></script>
+
+    <!-- MapLibre GL Leaflet -->
+    <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet/leaflet-maplibre-gl.js"></script>
+
+    <script>
+
+        var locationMap = null;
+        var locationMarker = null;
+
+        function showExisting() {
+
+            document.getElementById("existingSection").style.display = "block";
+
+            document.getElementById("manualSection").style.display = "none";
+
+            document.getElementById("existingOption").classList.add("active");
+
+            document.getElementById("manualOption").classList.remove("active");
+
+            // Disable manual inputs to prevent HTML5 validation blocking
+            var manualInputs = document.getElementById("manualSection").querySelectorAll("input, select, textarea");
+            manualInputs.forEach(function(input) { input.disabled = true; });
+
+            // Enable existing select
+            document.getElementById("vehicleSelect").disabled = false;
+
+        }
+
+
+        function showManual() {
+
+            document.getElementById("existingSection").style.display = "none";
+
+            document.getElementById("manualSection").style.display = "block";
+
+            document.getElementById("manualOption").classList.add("active");
+
+            document.getElementById("existingOption").classList.remove("active");
+
+            // Enable manual inputs
+            var manualInputs = document.getElementById("manualSection").querySelectorAll("input, select, textarea");
+            manualInputs.forEach(function(input) { input.disabled = false; });
+
+            // Disable existing select
+            document.getElementById("vehicleSelect").disabled = true;
+
+        }
+
+
+        function showVehicleDetails() {
+
+            var select = document.getElementById("vehicleSelect");
+
+            var info = document.getElementById("selectedInfo");
+
+            if (select.value !== "") {
+
+                info.style.display = "block";
+
+            } else {
+
+                info.style.display = "none";
+
+            }
+
+        }
+
+
+        // Automatically select vehicle when coming
+        // from the Vehicle Details page
+
+        var selectedVehicleId = "{{ selected_vehicle.id|default:'' }}";
+
+        if (selectedVehicleId !== "") {
+
+            // Show the existing vehicle section
+            showExisting();
+
+            // Automatically select "Select from My Vehicles"
+            var existingRadio = document.querySelector(
+                'input[name="vehicle_mode"][value="existing"]'
+            );
+
+            if (existingRadio) {
+                existingRadio.checked = true;
+            }
+
+            // Automatically select the vehicle
+            var vehicleSelect =
+                document.getElementById("vehicleSelect");
+
+            vehicleSelect.value = selectedVehicleId;
+
+            // Show vehicle details
+            showVehicleDetails();
+        }
+        function getExactLocation() {
+
+            var status = document.getElementById("locationStatus");
+
+            status.innerHTML = "📍 Getting your location...";
+
+            if (!navigator.geolocation) {
+
+                status.innerHTML =
+                    "Location is not supported by this browser.";
+
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+
+                function (position) {
+
+                    var latitude = position.coords.latitude;
+                    var longitude = position.coords.longitude;
+
+                    document.getElementById("latitude").value =
+                        latitude;
+
+                    document.getElementById("longitude").value =
+                        longitude;
+
+                    document.getElementById("latitudeDisplay").innerText =
+                        latitude.toFixed(7);
+
+                    document.getElementById("longitudeDisplay").innerText =
+                        longitude.toFixed(7);
+
+                    status.innerHTML = "Fetching address...";
+
+                    fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data && data.display_name) {
+                                document.getElementById("id_theft_location").value = data.display_name;
+                            } else {
+                                document.getElementById("id_theft_location").value = latitude.toFixed(7) + ", " + longitude.toFixed(7);
+                            }
+                            status.innerHTML = "✓ Exact location captured.";
+                        })
+                        .catch(error => {
+                            document.getElementById("id_theft_location").value = latitude.toFixed(7) + ", " + longitude.toFixed(7);
+                            status.innerHTML = "✓ Exact location captured (coordinates).";
+                        });
+
+                    showLocationOnMap(
+                        latitude,
+                        longitude
+                    );
+
+                },
+
+                function (error) {
+
+                    if (error.code === 1) {
+
+                        status.innerHTML =
+                            "Location permission was denied.";
+
+                    } else if (error.code === 2) {
+
+                        status.innerHTML =
+                            "Location information is unavailable.";
+
+                    } else if (error.code === 3) {
+
+                        status.innerHTML =
+                            "Location request timed out.";
+
+                    } else {
+
+                        status.innerHTML =
+                            "Unable to get your location.";
+
+                    }
+
+                },
+
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                }
+
+            );
+        }
+
+
+        function showLocationOnMap(latitude, longitude) {
+
+            var mapElement =
+                document.getElementById("locationMap");
+
+            mapElement.style.display = "block";
+
+            if (!locationMap) {
+
+                locationMap = L.map("locationMap").setView(
+                    [latitude, longitude],
+                    17
+                );
+
+                L.maplibreGL({
+                    style:
+                        "https://tiles.openfreemap.org/styles/liberty"
+                }).addTo(locationMap);
+
+                locationMarker = L.marker(
+                    [latitude, longitude]
+                ).addTo(locationMap);
+
+            } else {
+
+                locationMap.setView(
+                    [latitude, longitude],
+                    17
+                );
+
+                locationMarker.setLatLng(
+                    [latitude, longitude]
+                );
+
+            }
+
+            locationMarker.bindPopup(
+                "<b>Theft Location</b><br>" +
+                latitude.toFixed(7) +
+                ", " +
+                longitude.toFixed(7)
+            ).openPopup();
+
+            setTimeout(function () {
+                locationMap.invalidateSize();
+            }, 100);
+
+        }
+
+    </script>
+
+
+    </div>
+</div>
+</body>
+
+</html>

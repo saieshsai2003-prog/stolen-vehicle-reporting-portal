@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>User Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            color: #1e293b;
+        }
+
+        /* =========================
+           SIDEBAR
+        ========================= */
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: #071b3a;
+            color: white;
+            padding: 22px 14px;
+            overflow-y: auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 10px 12px 25px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            margin-bottom: 25px;
+        }
+
+        .logo-symbol {
+            width: 38px;
+            height: 38px;
+            border-radius: 9px;
+            background: #1769d2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+        }
+
+        /* USER AREA */
+
+        .user-info {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .user-icon {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: #1769d2;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .user-info h3 {
+            font-size: 15px;
+            color: white;
+        }
+
+        .user-info p {
+            font-size: 12px;
+            color: #9fb2cc;
+            margin-top: 5px;
+        }
+
+        /* MENU */
+
+        .menu {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .menu a,
+        .notification-btn {
+            width: 100%;
+            min-height: 46px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: #dce7f5;
+            padding: 11px 14px;
+            border-radius: 8px;
+            transition: 0.2s;
+            font-size: 13px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .menu a:hover,
+        .notification-btn:hover {
+            background: #12345f;
+            color: white;
+        }
+
+        .menu a.active {
+            background: #1769d2;
+            color: white;
+            box-shadow: 0 4px 10px rgba(23, 105, 210, 0.25);
+        }
+
+        .menu-icon {
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* CSS ICONS */
+
+        .icon-home::before {
+            content: "⌂";
+            font-size: 21px;
+        }
+
+        .icon-profile::before {
+            content: "●";
+            font-size: 15px;
+        }
+
+        .icon-car::before {
+            content: "▰";
+            font-size: 18px;
+        }
+
+        .icon-report::before {
+            content: "!";
+            width: 18px;
+            height: 18px;
+            border: 2px solid currentColor;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .icon-file::before {
+            content: "▤";
+            font-size: 20px;
+        }
+
+        .icon-bell::before {
+            content: "●";
+            font-size: 14px;
+        }
+
+        .icon-logout::before {
+            content: "→";
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        /* =========================
+           MAIN
+        ========================= */
+
+        .main {
+            margin-left: 250px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 70px;
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 35px;
+        }
+
+        .topbar h2 {
+            color: #071b3a;
+            font-size: 20px;
+        }
+
+        .welcome {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .content {
+            padding: 30px 35px;
+        }
+
+        .page-title {
+            margin-bottom: 25px;
+        }
+
+        .page-title h1 {
+            color: #071b3a;
+            margin-bottom: 6px;
+            font-size: 26px;
+        }
+
+        .page-title p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* =========================
+           SUMMARY CARDS
+        ========================= */
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            position: relative;
+            overflow: hidden;
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(15, 35, 60, 0.07);
+            border-left: 5px solid;
+            transition: 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 18px rgba(15, 35, 60, 0.10);
+        }
+
+        .card-title {
+            font-size: 13px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .card-number {
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        .card-icon {
+            position: absolute;
+            right: 18px;
+            top: 18px;
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        /* CARD COLORS */
+
+        .vehicles-card {
+            border-color: #2563eb;
+        }
+
+        .vehicles-card .card-title,
+        .vehicles-card .card-number {
+            color: #2563eb;
+        }
+
+        .vehicles-card .card-icon {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .active-card {
+            border-color: #f59e0b;
+        }
+
+        .active-card .card-title,
+        .active-card .card-number {
+            color: #d97706;
+        }
+
+        .active-card .card-icon {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .recovered-card {
+            border-color: #16a34a;
+        }
+
+        .recovered-card .card-title,
+        .recovered-card .card-number {
+            color: #16a34a;
+        }
+
+        .recovered-card .card-icon {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .reports-card {
+            border-color: #7c3aed;
+        }
+
+        .reports-card .card-title,
+        .reports-card .card-number {
+            color: #7c3aed;
+        }
+
+        .reports-card .card-icon {
+            background: #ede9fe;
+            color: #7c3aed;
+        }
+
+        /* =========================
+           SECTION
+        ========================= */
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 3px 12px rgba(15, 35, 60, 0.07);
+            margin-bottom: 25px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-header h2 {
+            color: #071b3a;
+            font-size: 19px;
+        }
+
+        .btn {
+            display: inline-block;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            padding: 10px 16px;
+            border-radius: 7px;
+            background: #1769d2;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background: #1255aa;
+        }
+
+        /* TABLE */
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            background: #f8fafc;
+            padding: 13px;
+            color: #475569;
+            font-size: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        td {
+            padding: 14px 13px;
+            border-bottom: 1px solid #edf0f4;
+            font-size: 13px;
+            color: #334155;
+        }
+
+        tr:hover td {
+            background: #f8fbff;
+        }
+
+        .status {
+            padding: 5px 10px;
+            border-radius: 15px;
+            background: #e8f1ff;
+            color: #1769d2;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .bottom-action {
+            text-align: right;
+            margin-top: 20px;
+        }
+
+        /* =========================
+           NOTIFICATIONS
+        ========================= */
+
+        .notification-wrapper {
+            position: relative;
+        }
+
+        .notification-count {
+            margin-left: auto;
+            background: #ef4444;
+            color: white;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 5px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .notification-box {
+            display: none;
+            position: fixed;
+            left: 265px;
+            top: 100px;
+            background: white;
+            color: #222;
+            border: 1px solid #e2e8f0;
+            width: 360px;
+            max-height: 420px;
+            overflow-y: auto;
+            padding: 18px;
+            z-index: 1000;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            border-radius: 10px;
+        }
+
+        .notification-box h3 {
+            margin-bottom: 15px;
+            color: #071b3a;
+        }
+
+        .notification-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #f8fafc;
+            border-radius: 7px;
+            border-left: 3px solid #1769d2;
+        }
+
+        .notification-item p {
+            margin-bottom: 6px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .notification-item small {
+            color: #888;
+            font-size: 11px;
+        }
+
+        .mark-read {
+            border: none;
+            background: #1769d2;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-bottom: 12px;
+            font-size: 11px;
+        }
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media (max-width: 1100px) {
+
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+
+            .sidebar {
+                width: 210px;
+            }
+
+            .main {
+                margin-left: 210px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .topbar {
+                padding: 0 20px;
+            }
+
+            .notification-box {
+                left: 220px;
+                width: 300px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- =========================
+         SIDEBAR
+    ========================= -->
+
+    <div class="sidebar">
+
+        <div class="logo">
+            <div class="logo-symbol">SV</div>
+            <span>Stolen Vehicle Portal</span>
+        </div>
+
+        <div class="user-info">
+
+            <div class="user-icon">
+                {{ user.username|first|upper }}
+            </div>
+
+            <h3>
+                {{ user.get_full_name|default:user.username }}
+            </h3>
+
+            <p>
+                Vehicle Owner
+            </p>
+
+        </div>
+
+        <div class="menu">
+
+            <a href="{% url 'user_dashboard' %}" class="active">
+                <span class="menu-icon icon-home"></span>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="{% url 'user_profile' %}">
+                <span class="menu-icon icon-profile"></span>
+                <span>My Profile</span>
+            </a>
+
+            <a href="{% url 'my_vehicles' %}">
+                <span class="menu-icon icon-car"></span>
+                <span>My Vehicles</span>
+            </a>
+
+            <a href="{% url 'report_vehicle' %}">
+                <span class="menu-icon icon-report"></span>
+                <span>Report Stolen Vehicle</span>
+            </a>
+
+            <a href="{% url 'my_reports' %}">
+                <span class="menu-icon icon-file"></span>
+                <span>My Reports</span>
+            </a>
+
+            <button type="button" class="notification-btn" onclick="toggleNotifications()">
+
+                <span class="menu-icon icon-bell"></span>
+
+                <span>Notifications</span>
+
+                {% if unread_count > 0 %}
+                <span class="notification-count">
+                    {{ unread_count }}
+                </span>
+                {% endif %}
+
+            </button>
+
+            <a href="{% url 'logout' %}">
+                <span class="menu-icon icon-logout"></span>
+                <span>Logout</span>
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         MAIN CONTENT
+    ========================= -->
+
+    <div class="main">
+
+        <div class="topbar">
+
+            <h2>
+                Dashboard
+            </h2>
+
+            <div class="welcome">
+                Welcome, {{ user.username }}
+            </div>
+
+        </div>
+
+
+        <div class="content">
+
+            <div class="page-title">
+
+                <h1>
+                    User Dashboard
+                </h1>
+
+                <p>
+                    Manage your vehicles and stolen vehicle reports.
+                </p>
+
+            </div>
+
+
+            <!-- SUMMARY CARDS -->
+
+            <div class="cards">
+
+                <div class="card vehicles-card">
+
+                    <div class="card-icon">
+                        V
+                    </div>
+
+                    <div class="card-title">
+                        My Vehicles
+                    </div>
+
+                    <div class="card-number">
+                        {{ vehicle_count }}
+                    </div>
+
+                </div>
+
+
+                <div class="card active-card">
+
+                    <div class="card-icon">
+                        !
+                    </div>
+
+                    <div class="card-title">
+                        Active Reports
+                    </div>
+
+                    <div class="card-number">
+                        {{ active_reports }}
+                    </div>
+
+                </div>
+
+
+                <div class="card recovered-card">
+
+                    <div class="card-icon">
+                        ✓
+                    </div>
+
+                    <div class="card-title">
+                        Recovered
+                    </div>
+
+                    <div class="card-number">
+                        {{ recovered_reports }}
+                    </div>
+
+                </div>
+
+
+                <div class="card reports-card">
+
+                    <div class="card-icon">
+                        #
+                    </div>
+
+                    <div class="card-title">
+                        Total Reports
+                    </div>
+
+                    <div class="card-number">
+                        {{ total_reports }}
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- RECENT REPORTS -->
+
+            <div class="section">
+
+                <div class="section-header">
+
+                    <h2>
+                        Recent Reports
+                    </h2>
+
+                    <a href="{% url 'my_reports' %}" class="btn">
+                        View All Reports
+                    </a>
+
+                </div>
+
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    Registration Number
+                                </th>
+
+                                <th>
+                                    Vehicle
+                                </th>
+
+                                <th>
+                                    Theft Date
+                                </th>
+
+                                <th>
+                                    Status
+                                </th>
+
+                                <th>
+                                    Message
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            {% for report in recent_reports %}
+
+                            <tr>
+
+                                <td>
+                                    {{ report.vehicle.registration_number }}
+                                </td>
+
+                                <td>
+                                    {{ report.vehicle.make }}
+                                    {{ report.vehicle.model }}
+                                </td>
+
+                                <td>
+                                    {{ report.theft_date }}
+                                </td>
+
+                                <td>
+
+                                    <span class="status">
+                                        {{ report.status }}
+                                    </span>
+
+                                </td>
+
+                                <td>
+                                    <button class="btn btn-sm" data-report-id="{{ report.id }}"
+                                        data-registration="{{ report.vehicle.registration_number|escape }}"
+                                        onclick="openMessageModal(this.dataset.reportId, this.dataset.registration)"
+                                        style="
+                                            padding: 5px 10px;
+                                            font-size: 12px;
+                                            background: #1769d1;
+                                            color: white;
+                                            border: none;
+                                            border-radius: 4px;
+                                            cursor: pointer;
+                                        ">
+                                        Message Officer
+                                    </button>
+                                </td>
+
+                            </tr>
+
+                            {% empty %}
+
+                            <tr>
+
+                                <td colspan="5" style="text-align:center; padding:30px;">
+                                    No reports found.
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <div class="bottom-action">
+
+                    <a href="{% url 'report_vehicle' %}" class="btn">
+                        + Report Stolen Vehicle
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         NOTIFICATION BOX
+    ========================= -->
+
+    <div id="notificationBox" class="notification-box">
+
+        <h3>
+            Notifications
+        </h3>
+
+        <a href="{% url 'mark_notifications_read' %}">
+
+            <button type="button" class="mark-read">
+                Mark All as Read
+            </button>
+
+        </a>
+
+        <hr style="border:none; border-top:1px solid #e2e8f0; margin-bottom:12px;">
+
+
+        {% for notification in notifications %}
+
+        <div class="notification-item">
+
+            <p>
+                {{ notification.message }}
+            </p>
+
+            <small>
+                {{ notification.created_at }}
+            </small>
+
+        </div>
+
+        {% empty %}
+
+        <p>
+            No notifications.
+        </p>
+
+        {% endfor %}
+
+    </div>
+
+
+    <script>
+
+        function toggleNotifications() {
+
+            var box =
+                document.getElementById("notificationBox");
+
+            if (
+                box.style.display === "none" ||
+                box.style.display === ""
+            ) {
+
+                box.style.display = "block";
+
+            } else {
+
+                box.style.display = "none";
+
+            }
+
+        }
+
+        function openMessageModal(reportId, regNo) {
+            document.getElementById('messageModal').style.display = 'block';
+            document.getElementById('modalRegNo').innerText = regNo;
+            document.getElementById('messageForm').action = '/send-report-message/' + reportId + '/';
+        }
+
+        function closeMessageModal() {
+            document.getElementById('messageModal').style.display = 'none';
+        }
+
+    </script>
+
+    <!-- MESSAGE MODAL -->
+    <div id="messageModal"
+        style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5);">
+        <div
+            style="background-color: white; margin: 15% auto; padding: 20px; border-radius: 8px; width: 400px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
+            <h3 style="margin-bottom: 15px; color: #071b3a;">Message Officer</h3>
+            <p style="margin-bottom: 10px; font-size: 14px; color: #475569;">Regarding Vehicle: <strong
+                    id="modalRegNo"></strong></p>
+            <form id="messageForm" method="POST" action="">
+                {% csrf_token %}
+                <textarea name="message" rows="4"
+                    style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 5px; margin-bottom: 15px; font-family: inherit;"
+                    placeholder="Type your message here..." required></textarea>
+                <div style="text-align: right;">
+                    <button type="button" onclick="closeMessageModal()"
+                        style="padding: 8px 15px; background: #e2e8f0; color: #475569; border: none; border-radius: 4px; cursor: pointer; margin-right: 10px;">Cancel</button>
+                    <button type="submit"
+                        style="padding: 8px 15px; background: #1769d1; color: white; border: none; border-radius: 4px; cursor: pointer;">Send</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Details - Admin</title>
+
+    <!-- Leaflet & MapLibre CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #f0f4fd 0%, #e0eafc 100%);
+            min-height: 100vh;
+            color: #172033;
+            display: flex;
+        }
+
+        /* =========================
+           SIDEBAR
+        ========================= */
+        .sidebar {
+            width: 260px;
+            min-height: 100vh;
+            background: #111827;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 100;
+        }
+        .sidebar-logo {
+            padding: 28px 24px 20px;
+            border-bottom: 1px solid #1f2937;
+        }
+        .sidebar-logo h2 {
+            font-size: 20px;
+            font-weight: 800;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: 0.5px;
+        }
+        .sidebar-logo p {
+            color: #6b7280;
+            font-size: 12px;
+            margin-top: 4px;
+            padding-left: 34px;
+        }
+        .sidebar-nav {
+            flex: 1;
+            padding: 20px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .nav-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: #4b5563;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 10px 10px 6px;
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            color: #9ca3af;
+            transition: all 0.2s ease;
+        }
+        .nav-item:hover {
+            background: #1f2937;
+            color: white;
+        }
+        .nav-item.active {
+            background: #1d4ed8;
+            color: white;
+        }
+        .nav-item .icon {
+            font-size: 17px;
+            width: 22px;
+            text-align: center;
+        }
+        .sidebar-footer {
+            padding: 16px 14px;
+            border-top: 1px solid #1f2937;
+        }
+        .logout-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            color: #f87171;
+            transition: all 0.2s ease;
+        }
+        .logout-link:hover {
+            background: #450a0a;
+            color: #fca5a5;
+        }
+
+        /* =========================
+           MAIN CONTENT
+        ========================= */
+        .main {
+            margin-left: 260px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .topbar {
+            background: white;
+            padding: 18px 35px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #e5e7eb;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .topbar h1 {
+            font-size: 24px;
+            font-weight: 800;
+            color: #111827;
+        }
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .welcome-badge {
+            background: #f3f4f6;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+        }
+        .btn-back {
+            text-decoration: none;
+            padding: 8px 14px;
+            font-size: 14px;
+            background: #f3f4f6;
+            color: #374151;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .btn-back:hover {
+            background: #e5e7eb;
+        }
+
+        .content {
+            padding: 30px 35px;
+            max-width: 1300px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 25px;
+        }
+        @media (max-width: 1100px) {
+            .layout-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #1e3a8a 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Image styling */
+        .image-container {
+            width: 100%;
+            height: 250px;
+            background: #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .vehicle-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .clickable-image {
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .clickable-image:hover {
+            opacity: 0.9;
+        }
+        .no-image {
+            color: #94a3b8;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .document-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 15px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: #2563eb;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            margin-bottom: 25px;
+        }
+        .document-link:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .info-item {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #f1f5f9;
+        }
+        .info-item.full-width {
+            grid-column: 1 / -1;
+        }
+        .info-label {
+            display: block;
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+        .info-value {
+            font-size: 16px;
+            color: #0f172a;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-block;
+        }
+        .status-pending { background: #fef08a; color: #854d0e; }
+        .status-under-verification { background: #bfdbfe; color: #1e40af; }
+        .status-verified { background: #fde047; color: #a16207; }
+        .status-recovery-requested { background: #fca5a5; color: #991b1b; }
+        .status-recovered { background: #bbf7d0; color: #166534; }
+        .status-rejected { background: #e5e7eb; color: #374151; }
+        .status-default { background: #e2e8f0; color: #475569; }
+
+        /* Map Styles */
+        #locationMap {
+            width: 100%;
+            height: 400px;
+            margin-top: 20px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            display: block;
+        }
+        .map-btn-container {
+            margin-top: 15px;
+            text-align: center;
+        }
+        .btn-google-maps {
+            display: inline-block;
+            background: #fff;
+            color: #172033;
+            border: 1px solid #cbd5e1;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .btn-google-maps:hover {
+            background: #f8fafc;
+            border-color: #94a3b8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.06);
+        }
+
+        /* Form Styles for Admin Assignment */
+        .assignment-form {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            margin-top: 20px;
+        }
+        .form-group {
+            margin-bottom: 0;
+            flex-grow: 1;
+        }
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: white;
+            font-size: 15px;
+            color: #1f2937;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+        select:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px #dbeafe;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            height: 46px; /* align with select */
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+        }
+
+        .assigned-tag {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .unassigned-tag {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .remarks-box {
+            background: white;
+            border-left: 4px solid #94a3b8;
+            padding: 12px 15px;
+            font-size: 15px;
+            color: #334155;
+            font-style: italic;
+            border-radius: 0 8px 8px 0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        /* Image Modal */
+        .image-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+        .image-modal-content {
+            max-width: 90%;
+            max-height: 90vh;
+            border-radius: 8px;
+            box-shadow: 0 4px 25px rgba(0,0,0,0.5);
+            animation: zoomIn 0.3s ease;
+            object-fit: contain;
+        }
+        @keyframes zoomIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 35px;
+            color: white;
+            font-size: 45px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .close-modal:hover {
+            color: #d1d5db;
+        }
+    </style>
+</head>
+<body>
+    <!-- =========================
+         SIDEBAR
+    ========================= -->
+
+    <div class="sidebar">
+
+        <div class="sidebar-logo">
+            <h2>🛡️ Admin Portal</h2>
+            <p>Stolen Vehicle System</p>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <div class="nav-label">Overview</div>
+            <a href="{% url 'admin_dashboard' %}" class="nav-item">
+                <span class="icon">📊</span> Dashboard
+            </a>
+
+            <div class="nav-label" style="margin-top: 8px;">Reports</div>
+            <a href="{% url 'admin_reports' %}" class="nav-item active">
+                <span class="icon">📋</span> View All Reports
+            </a>
+
+            <div class="nav-label" style="margin-top: 8px;">Officers</div>
+            <a href="{% url 'add_officer' %}" class="nav-item">
+                <span class="icon">➕</span> Add New Officer
+            </a>
+            <a href="{% url 'manage_officers' %}" class="nav-item">
+                <span class="icon">👮</span> Manage Officers
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="{% url 'logout' %}" class="logout-link">
+                <span class="icon">🚪</span> Logout
+            </a>
+        </div>
+
+    </div>
+
+
+    
+    
+    
+    <!-- =========================
+         MAIN CONTENT
+    ========================= -->
+    <div class="main">
+        <div class="topbar">
+            <h1>Report Details</h1>
+            <div class="topbar-right">
+                <a href="{% url 'admin_reports' %}" class="btn-back">
+                    ?? Back to Reports
+                </a>
+                <span class="welcome-badge">Report #{{ report.id }} - {{ report.vehicle.registration_number }}</span>
+            </div>
+        </div>
+        <div class="content">
+
+            <div class="layout-grid">
+                
+                <!-- Left Sidebar Column: Core Report Info & Media -->
+                <div class="left-sidebar">
+                    <div class="card" style="margin-bottom: 25px;">
+                        <div class="image-container">
+                            {% if report.vehicle_image %}
+                                <img src="{{ report.vehicle_image.url }}" alt="Vehicle Image" class="vehicle-image clickable-image" onclick="openModal()" title="Click to enlarge">
+                            {% else %}
+                                <div class="no-image">No Image Provided</div>
+                            {% endif %}
+                        </div>
+                        
+                        {% if report.document %}
+                            <a href="{{ report.document.url }}" target="_blank" class="document-link">
+                                📄 View Attached Document
+                            </a>
+                        {% endif %}
+
+                        <div class="info-grid" style="grid-template-columns: 1fr;">
+                            <div class="info-item">
+                                <span class="info-label">Status</span>
+                                <span class="status-badge 
+                                    {% if report.status == 'Pending' %}status-pending
+                                    {% elif report.status == 'Under Verification' %}status-under-verification
+                                    {% elif report.status == 'Verified' %}status-verified
+                                    {% elif report.status == 'Recovery Requested' %}status-recovery-requested
+                                    {% elif report.status == 'Recovered' %}status-recovered
+                                    {% elif report.status == 'Rejected' %}status-rejected
+                                    {% else %}status-default{% endif %}
+                                ">
+                                    {{ report.status }}
+                                </span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Reported By</span>
+                                <span class="info-value">👤 {{ report.reported_by.username }}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Theft Date</span>
+                                <span class="info-value">📅 {{ report.theft_date|date:"M d, Y" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Main Column: Vehicle Specs, Map, and Assignment -->
+                <div class="right-main">
+                    
+                    <div class="card">
+                        <div class="card-title">🚗 Vehicle Specifications</div>
+                        <div class="info-grid">
+                            <div class="info-item full-width">
+                                <span class="info-label">Registration Number</span>
+                                <span class="info-value" style="font-size: 22px; color: #1d4ed8; letter-spacing: 1px;">
+                                    {{ report.vehicle.registration_number }}
+                                </span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Make & Model</span>
+                                <span class="info-value">{{ report.vehicle.make }} {{ report.vehicle.model }} ({{ report.vehicle.year }})</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Type & Color</span>
+                                <span class="info-value">{{ report.vehicle.vehicle_type }} - {{ report.vehicle.color }}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Chassis Number</span>
+                                <span class="info-value" style="font-family: monospace;">{{ report.vehicle.chassis_number }}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Engine Number</span>
+                                <span class="info-value" style="font-family: monospace;">{{ report.vehicle.engine_number }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">📍 Exact Theft Location</div>
+                        
+                        <div class="info-grid">
+                            <div class="info-item full-width">
+                                <span class="info-label">Address / Landmark</span>
+                                <span class="info-value">{{ report.theft_location }}</span>
+                            </div>
+                            {% if report.latitude and report.longitude %}
+                                <div class="info-item">
+                                    <span class="info-label">Latitude</span>
+                                    <span class="info-value" id="lat-val">{{ report.latitude }}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Longitude</span>
+                                    <span class="info-value" id="lng-val">{{ report.longitude }}</span>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        {% if report.latitude and report.longitude %}
+                            <div id="locationMap"></div>
+                            
+                            <div class="map-btn-container">
+                                <a href="https://www.google.com/maps?q={{ report.latitude }},{{ report.longitude }}" target="_blank" class="btn-google-maps">
+                                    🗺️ Open in Google Maps
+                                </a>
+                            </div>
+                        {% else %}
+                            <div style="margin-top: 20px; padding: 15px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; color: #92400e; font-size: 15px;">
+                                ⚠️ Exact GPS location coordinates are not available for this report.
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">👮 Officer Assignment & Remarks</div>
+                        
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">Currently Assigned</span>
+                                <div style="margin-top: 6px;">
+                                    {% if report.assigned_officer %}
+                                        <span class="assigned-tag">✔️ {{ report.assigned_officer.username }}</span>
+                                    {% else %}
+                                        <span class="unassigned-tag">⚠️ Not Assigned</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="info-item">
+                                <span class="info-label">Officer Remarks</span>
+                                {% if report.officer_remarks %}
+                                    <div class="remarks-box">{{ report.officer_remarks }}</div>
+                                {% else %}
+                                    <div class="remarks-box" style="color: #9ca3af; border-left-color: #e2e8f0;">No remarks provided yet</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="assignment-form">
+                            <form method="post" style="display: flex; gap: 15px; align-items: flex-end;">
+                                {% csrf_token %}
+                                <div class="form-group">
+                                    <label>Assign / Change Officer</label>
+                                    <select name="assigned_officer" required>
+                                        <option value="">-- Select Officer --</option>
+                                        {% for officer in officers %}
+                                            <option value="{{ officer.id }}" {% if report.assigned_officer and report.assigned_officer.id == officer.id %}selected{% endif %}>
+                                                {{ officer.username }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn-primary" style="width: auto;">Update Assignment</button>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Modal -->
+    {% if report.vehicle_image %}
+    <div id="imageModal" class="image-modal" onclick="closeModal(event)">
+        <span class="close-modal" onclick="closeModal(event)">&times;</span>
+        <img class="image-modal-content" id="fullImage" src="{{ report.vehicle_image.url }}">
+    </div>
+    
+    <script>
+        function openModal() {
+            document.getElementById('imageModal').style.display = 'flex';
+            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+        }
+
+        function closeModal(event) {
+            if (event.target.id === 'imageModal' || event.target.className === 'close-modal') {
+                document.getElementById('imageModal').style.display = 'none';
+                document.body.style.overflow = 'auto'; // Restore scrolling
+            }
+        }
+        
+        document.addEventListener('keydown', function(event) {
+            if (event.key === "Escape" && document.getElementById('imageModal').style.display === 'flex') {
+                document.getElementById('imageModal').style.display = 'none';
+                document.body.style.overflow = 'auto';
+            }
+        });
+    </script>
+    {% endif %}
+
+    <!-- Leaflet & MapLibre JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"></script>
+    <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            var latStr = "{{ report.latitude|default:'' }}";
+            var lngStr = "{{ report.longitude|default:'' }}";
+            var locAddr = "{{ report.theft_location|escapejs }}";
+            
+            if (latStr && lngStr) {
+                var latitude = parseFloat(latStr);
+                var longitude = parseFloat(lngStr);
+                
+                var locationMap = L.map("locationMap").setView([latitude, longitude], 17);
+                
+                L.maplibreGL({
+                    style: "https://tiles.openfreemap.org/styles/liberty"
+                }).addTo(locationMap);
+                
+                var locationMarker = L.marker([latitude, longitude]).addTo(locationMap);
+                
+                locationMarker.bindPopup(
+                    "<b>Reported Theft Location</b><br>" +
+                    "Address: " + locAddr + "<br>" +
+                    "Latitude: " + latitude.toFixed(7) + "<br>" +
+                    "Longitude: " + longitude.toFixed(7)
+                ).openPopup();
+            }
+        });
+    </script>
+</body>
+</html>

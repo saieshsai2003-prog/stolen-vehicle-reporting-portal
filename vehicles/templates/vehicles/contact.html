@@ -1,0 +1,835 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Contact Us - Stolen Vehicle Portal</title>
+
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background: #061b38;
+            color: white;
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+
+            height: 76px;
+
+            background:
+                rgba(4, 18, 38, 0.97);
+
+            display: flex;
+
+            align-items: center;
+
+            padding: 0 3%;
+
+            border-bottom:
+                1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .logo img {
+
+            width: 260px;
+
+            height: 65px;
+
+            object-fit: contain;
+
+            object-position: left center;
+
+            filter:
+                brightness(0) invert(1);
+        }
+
+        .nav-links {
+
+            margin-left: auto;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 28px;
+        }
+
+        .nav-links a {
+
+            color: #dce9f6;
+
+            text-decoration: none;
+
+            font-size: 14px;
+
+            transition: 0.25s;
+        }
+
+        .nav-links a:hover {
+            color: #38a8ff;
+        }
+
+        .login-btn {
+
+            border:
+                1px solid #4daeff;
+
+            padding: 10px 20px;
+
+            border-radius: 7px;
+        }
+
+        .register-btn {
+
+            background:
+                linear-gradient(135deg,
+                    #087df5,
+                    #0067d9);
+
+            padding: 11px 21px;
+
+            border-radius: 7px;
+        }
+
+        /* HERO */
+
+        .contact-hero {
+
+            text-align: center;
+
+            padding: 70px 20px;
+
+            background:
+                linear-gradient(rgba(3, 18, 39, 0.95),
+                    rgba(3, 18, 39, 0.98));
+        }
+
+        .contact-hero span {
+
+            color: #4daeff;
+
+            font-size: 13px;
+
+            font-weight: bold;
+
+            letter-spacing: 2px;
+        }
+
+        .contact-hero h1 {
+
+            font-size: 48px;
+
+            margin: 15px 0;
+        }
+
+        .contact-hero h1 strong {
+            color: #2297ff;
+        }
+
+        .contact-hero p {
+
+            color: #aebfd2;
+
+            max-width: 650px;
+
+            margin: auto;
+
+            line-height: 1.8;
+
+            font-size: 15px;
+        }
+
+        /* CONTENT */
+
+        .contact-section {
+
+            padding: 65px 6%;
+        }
+
+        .contact-container {
+
+            max-width: 1100px;
+
+            margin: auto;
+
+            display: grid;
+
+            grid-template-columns:
+                0.9fr 1.1fr;
+
+            gap: 30px;
+        }
+
+        /* INFORMATION */
+
+        .contact-info {
+
+            background:
+                rgba(255, 255, 255, 0.05);
+
+            border:
+                1px solid rgba(255, 255, 255, 0.09);
+
+            border-radius: 18px;
+
+            padding: 35px;
+        }
+
+        .contact-info h2 {
+
+            font-size: 25px;
+
+            margin-bottom: 12px;
+        }
+
+        .contact-info>p {
+
+            color: #9fb2ca;
+
+            font-size: 14px;
+
+            line-height: 1.8;
+
+            margin-bottom: 30px;
+        }
+
+        .info-item {
+
+            display: flex;
+
+            gap: 15px;
+
+            margin-bottom: 25px;
+        }
+
+        .info-icon {
+
+            width: 45px;
+
+            height: 45px;
+
+            min-width: 45px;
+
+            border-radius: 10px;
+
+            background:
+                rgba(23, 105, 210, 0.20);
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 20px;
+        }
+
+        .info-item h3 {
+
+            font-size: 14px;
+
+            margin-bottom: 5px;
+        }
+
+        .info-item p {
+
+            color: #9fb2ca;
+
+            font-size: 13px;
+
+            line-height: 1.6;
+        }
+
+        /* FORM */
+
+        .contact-form {
+
+            background:
+                rgba(255, 255, 255, 0.05);
+
+            border:
+                1px solid rgba(255, 255, 255, 0.09);
+
+            border-radius: 18px;
+
+            padding: 35px;
+        }
+
+        .contact-form h2 {
+
+            font-size: 25px;
+
+            margin-bottom: 25px;
+        }
+
+        .success-message {
+
+            background: rgba(34, 197, 94, 0.12);
+
+            border: 1px solid rgba(34, 197, 94, 0.35);
+
+            color: #6ee7a0;
+
+            padding: 12px 15px;
+
+            border-radius: 8px;
+
+            margin-bottom: 20px;
+
+            font-size: 13px;
+        }
+
+
+        .error-message {
+
+            background: rgba(239, 68, 68, 0.12);
+
+            border: 1px solid rgba(239, 68, 68, 0.35);
+
+            color: #ff8585;
+
+            padding: 12px 15px;
+
+            border-radius: 8px;
+
+            margin-bottom: 20px;
+
+            font-size: 13px;
+        }
+
+        .form-group {
+
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+
+            display: block;
+
+            font-size: 13px;
+
+            color: #dce9f6;
+
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+
+            width: 100%;
+
+            padding: 13px 14px;
+
+            border-radius: 8px;
+
+            border:
+                1px solid rgba(255, 255, 255, 0.12);
+
+            background:
+                rgba(0, 0, 0, 0.20);
+
+            color: white;
+
+            outline: none;
+
+            font-size: 13px;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+
+            border-color:
+                #2297ff;
+
+            box-shadow:
+                0 0 0 3px rgba(34, 151, 255, 0.10);
+        }
+
+        .form-group textarea {
+
+            height: 140px;
+
+            resize: vertical;
+        }
+
+        .submit-btn {
+
+            width: 100%;
+
+            border: none;
+
+            padding: 14px;
+
+            border-radius: 8px;
+
+            background:
+                linear-gradient(135deg,
+                    #087df5,
+                    #0067d9);
+
+            color: white;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            transition: 0.25s;
+        }
+
+        .submit-btn:hover {
+
+            transform:
+                translateY(-2px);
+
+            box-shadow:
+                0 8px 20px rgba(8, 125, 245, 0.25);
+        }
+
+        .form-note {
+
+            margin-top: 12px;
+
+            text-align: center;
+
+            color: #718aa5;
+
+            font-size: 11px;
+        }
+
+        /* PROJECT INFO */
+
+        .project-info {
+
+            max-width: 1100px;
+
+            margin: 0 auto 65px;
+
+            padding: 28px;
+
+            border-radius: 15px;
+
+            background:
+                rgba(23, 105, 210, 0.08);
+
+            border:
+                1px solid rgba(56, 168, 255, 0.12);
+
+            text-align: center;
+        }
+
+        .project-info h3 {
+
+            font-size: 18px;
+
+            margin-bottom: 10px;
+        }
+
+        .project-info p {
+
+            color: #9fb2ca;
+
+            font-size: 13px;
+
+            line-height: 1.7;
+        }
+
+        /* FOOTER */
+
+        footer {
+
+            background: #030d1a;
+
+            padding: 25px 6%;
+
+            display: flex;
+
+            justify-content: space-between;
+
+            color: #8fa7c0;
+
+            font-size: 13px;
+
+            border-top:
+                1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 850px) {
+
+            .nav-links {
+                display: none;
+            }
+
+            .logo img {
+                width: 220px;
+            }
+
+            .contact-container {
+                grid-template-columns: 1fr;
+            }
+
+            .contact-hero h1 {
+                font-size: 38px;
+            }
+        }
+
+        @media(max-width: 500px) {
+
+            .contact-section {
+                padding: 45px 5%;
+            }
+
+            .contact-info,
+            .contact-form {
+                padding: 25px;
+            }
+
+            .contact-hero h1 {
+                font-size: 32px;
+            }
+
+            footer {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+        }
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- NAVBAR -->
+
+    <nav class="navbar">
+
+        <div class="logo">
+
+            <img src="{% static 'images/logo.png' %}" alt="Stolen Vehicle Portal Logo">
+
+        </div>
+
+
+        <div class="nav-links">
+
+            <a href="{% url 'home' %}">
+                Home
+            </a>
+
+            <a href="{% url 'search_vehicle' %}">
+                Verify Vehicle
+            </a>
+
+            <a href="{% url 'about' %}">
+                About Us
+            </a>
+
+            <a href="{% url 'contact' %}">
+                Contact
+            </a>
+
+            <a href="{% url 'login' %}" class="login-btn">
+                Login
+            </a>
+
+            <a href="{% url 'register' %}" class="register-btn">
+                Register
+            </a>
+
+        </div>
+
+    </nav>
+
+
+    <!-- HERO -->
+
+    <section class="contact-hero">
+
+        <span>
+            GET IN TOUCH
+        </span>
+
+        <h1>
+            Contact <strong>Us</strong>
+        </h1>
+
+        <p>
+            Have a question about the Stolen Vehicle
+            Reporting and Verification Portal?
+            Send us your message using the form below.
+        </p>
+
+    </section>
+
+
+    <!-- CONTACT -->
+
+    <section class="contact-section">
+
+
+        <div class="contact-container">
+
+
+            <!-- INFORMATION -->
+
+            <div class="contact-info">
+
+                <h2>
+                    Contact Information
+                </h2>
+
+                <p>
+                    For questions, suggestions or assistance
+                    related to the project, you can use the
+                    contact information provided below.
+                </p>
+
+
+                <div class="info-item">
+
+                    <div class="info-icon">
+                        📧
+                    </div>
+
+                    <div>
+
+                        <h3>
+                            Email
+                        </h3>
+
+                        <p>
+                            support@stolenvehicleportal.com
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="info-item">
+
+                    <div class="info-icon">
+                        📞
+                    </div>
+
+                    <div>
+
+                        <h3>
+                            Support
+                        </h3>
+
+                        <p>
+                            Contact the project support
+                            team for portal-related queries.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="info-item">
+
+                    <div class="info-icon">
+                        🕒
+                    </div>
+
+                    <div>
+
+                        <h3>
+                            Support Hours
+                        </h3>
+
+                        <p>
+                            Monday - Friday<br>
+                            9:00 AM - 5:00 PM
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="info-item">
+
+                    <div class="info-icon">
+                        📍
+                    </div>
+
+                    <div>
+
+                        <h3>
+                            Project
+                        </h3>
+
+                        <p>
+                            Stolen Vehicle Reporting and
+                            Verification Portal
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- FORM -->
+
+            <div class="contact-form">
+
+                <h2>
+                    Send Us a Message
+                </h2>
+
+
+                <form method="post">
+
+                    {% csrf_token %}
+                    {% if success %}
+
+                    <div class="success-message">
+                        ✓ Your message has been sent successfully.
+                    </div>
+
+                    {% endif %}
+
+
+                    {% if error %}
+
+                    <div class="error-message">
+                        {{ error }}
+                    </div>
+
+                    {% endif %}
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Your Name
+                        </label>
+
+                        <input type="text" name="name" placeholder="Enter your name" required>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Email Address
+                        </label>
+
+                        <input type="email" name="email" placeholder="Enter your email" required>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Subject
+                        </label>
+
+                        <input type="text" name="subject" placeholder="Enter subject" required>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Message
+                        </label>
+
+                        <textarea name="message" placeholder="Write your message here..." required></textarea>
+
+                    </div>
+
+
+                    <button type="submit" class="submit-btn">
+
+                        Send Message
+
+                    </button>
+
+
+                    <div class="form-note">
+
+                        This contact form is currently a
+                        project interface and does not
+                        send email automatically.
+
+                    </div>
+
+
+                </form>
+
+            </div>
+
+        </div>
+
+
+        <!-- PROJECT INFO -->
+
+        <div class="project-info">
+
+            <h3>
+                About the Portal
+            </h3>
+
+            <p>
+                The Stolen Vehicle Reporting and
+                Verification Portal provides a centralized
+                platform for vehicle owners to report stolen
+                vehicles and check vehicle theft status.
+                The system also provides role-based
+                functionality for officers and administrators
+                to manage and verify submitted reports.
+            </p>
+
+        </div>
+
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <div>
+            © 2026 Stolen Vehicle Reporting
+            and Verification Portal.
+        </div>
+
+        <div>
+            Together for Safer Roads
+        </div>
+
+    </footer>
+
+
+</body>
+
+</html>
