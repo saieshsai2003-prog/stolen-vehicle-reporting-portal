@@ -80,3 +80,13 @@ This repository intentionally excludes local databases, virtual environments, up
 ## Project status
 
 This repository contains the project source code. Deployment and production readiness should be assessed separately; do not use Django's development server for public production hosting.
+
+## 👨‍💻 Author
+
+**Saiesh M**
+
+MCA Student | Python & Django Developer
+
+- GitHub: https://github.com/saieshsai2003-prog
+- LinkedIn: https://linkedin.com/in/saiesh-m-156bb1351
+- Email: saieshsai2003@gmail.com
