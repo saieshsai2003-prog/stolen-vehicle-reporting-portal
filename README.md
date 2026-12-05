@@ -22,6 +22,25 @@ A Django-based web application for reporting and verifying stolen vehicles. The 
 - Pillow for image handling
 - ReportLab for PDF generation
 
+
+  - ## Screenshots
+
+### Login Page
+![Login Page](images/login.png)
+
+### User Dashboard
+![User Dashboard](images/user-dashboard.png)
+
+### Officer Dashboard
+![Officer Dashboard](images/officer-dashboard.png)
+
+### Vehicle Report Details
+![Report Details](images/report-details.png)
+
+### Report Stolen Vehicle
+![Report Vehicle](images/report-vehicle.png)
+
+
 ## Project structure
 
 ```text
@@ -91,19 +110,3 @@ MCA Student | Python & Django Developer
 - LinkedIn: https://linkedin.com/in/saiesh-m-156bb1351
 - Email: saieshsai2003@gmail.com
 
-- ## Screenshots
-
-### Login Page
-![Login Page](images/login.png)
-
-### User Dashboard
-![User Dashboard](images/user-dashboard.png)
-
-### Officer Dashboard
-![Officer Dashboard](images/officer-dashboard.png)
-
-### Vehicle Report Details
-![Report Details](images/report-details.png)
-
-### Report Stolen Vehicle
-![Report Vehicle](images/report-vehicle.png)
