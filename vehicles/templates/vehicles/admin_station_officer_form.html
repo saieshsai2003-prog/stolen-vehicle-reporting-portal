@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Police Station Account - Admin</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f0f2f5;
+            color: #1f2937;
+            min-height: 100vh;
+            display: flex;
+        }
+        .sidebar {
+            width: 260px; min-height: 100vh; background: #111827;
+            display: flex; flex-direction: column;
+            position: fixed; top: 0; left: 0; bottom: 0; z-index: 100;
+        }
+        .sidebar-logo { padding: 28px 24px 20px; border-bottom: 1px solid #1f2937; }
+        .sidebar-logo h2 { font-size: 22px; font-weight: 800; color: white; display: flex; align-items: center; gap: 10px; }
+        .sidebar-logo p { color: #6b7280; font-size: 13.5px; margin-top: 4px; padding-left: 34px; }
+        .sidebar-nav { flex: 1; padding: 20px 14px; display: flex; flex-direction: column; gap: 6px; }
+        .nav-label { font-size: 11.5px; font-weight: 700; color: #4b5563; text-transform: uppercase; letter-spacing: 1px; padding: 10px 10px 6px; }
+        .nav-item {
+            display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+            border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 15.5px;
+            color: #9ca3af; transition: all 0.2s ease;
+        }
+        .nav-item:hover { background: #1f2937; color: white; }
+        .nav-item.active { background: #1d4ed8; color: white; }
+        .nav-item .icon { font-size: 19px; width: 22px; text-align: center; }
+        .sidebar-footer { padding: 16px 14px; border-top: 1px solid #1f2937; }
+        .logout-link {
+            display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+            border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 15.5px;
+            color: #f87171; transition: all 0.2s ease;
+        }
+        .logout-link:hover { background: #450a0a; color: #fca5a5; }
+        .main { margin-left: 260px; flex: 1; display: flex; flex-direction: column; }
+        .topbar {
+            background: white; padding: 18px 35px;
+            display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 1px solid #e5e7eb; position: sticky; top: 0; z-index: 50;
+        }
+        .topbar h1 { font-size: 26px; font-weight: 800; color: #111827; }
+        .content { padding: 30px 35px; max-width: 860px; }
+        .card {
+            background: white; border-radius: 14px; padding: 28px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05); border: 1px solid #e5e7eb;
+            margin-bottom: 24px;
+        }
+        .station-banner {
+            background: #eff6ff; border: 1px solid #bfdbfe; border-left: 5px solid #1d4ed8;
+            border-radius: 10px; padding: 16px 20px; margin-bottom: 22px;
+        }
+        .station-banner h2 { font-size: 19px; color: #1e3a8a; margin-bottom: 4px; }
+        .station-banner p { font-size: 14.5px; color: #1e40af; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .form-group { display: flex; flex-direction: column; margin-bottom: 16px; }
+        .form-group.full { grid-column: 1 / -1; }
+        label { font-size: 15px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+        input, select {
+            width: 100%; padding: 11px 14px; border: 1px solid #d1d5db; border-radius: 8px;
+            font-size: 15.5px; font-family: inherit; background: #f9fafb;
+        }
+        .btn-primary {
+            background: #1d4ed8; color: white; border: none; padding: 12px 22px;
+            border-radius: 8px; font-size: 15.5px; font-weight: 600; cursor: pointer;
+        }
+        .btn-primary:hover { background: #1e40af; }
+        .btn-secondary {
+            background: #e2e8f0; color: #1e293b; border: none; padding: 10px 16px;
+            border-radius: 8px; font-size: 14.5px; font-weight: 600; cursor: pointer; text-decoration: none;
+        }
+        .error-box {
+            background: #fef2f2; color: #991b1b; border: 1px solid #fecaca;
+            padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; font-weight: 600;
+        }
+    </style>
+    {% include "vehicles/_theme_assets.html" %}
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <h2>🛡️ Admin Portal</h2>
+            <p>Stolen Vehicle System</p>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-label">Overview</div>
+            <a href="{% url 'admin_dashboard' %}" class="nav-item"><span class="icon">📊</span> Dashboard</a>
+            <div class="nav-label" style="margin-top:8px;">Reports</div>
+            <a href="{% url 'admin_reports' %}" class="nav-item"><span class="icon">📋</span> View All Reports</a>
+            <div class="nav-label" style="margin-top:8px;">Police Stations &amp; Accounts</div>
+            <a href="{% url 'admin_police_stations' %}" class="nav-item active"><span class="icon">🏛️</span> Police Stations</a>
+            <a href="{% url 'add_officer' %}" class="nav-item"><span class="icon">➕</span> Add Station Account</a>
+            <a href="{% url 'manage_officers' %}" class="nav-item"><span class="icon">👮</span> Police Station Management</a>
+        </nav>
+        <div class="sidebar-footer">
+            {% include "vehicles/_theme_toggle_btn.html" %}
+            <a href="{% url 'logout' %}" class="logout-link"><span class="icon">🚪</span> Logout</a>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="topbar">
+            <h1>Create Police Station Account</h1>
+            <a href="{% url 'admin_police_stations' %}" class="btn-secondary">← Back to Police Stations</a>
+        </div>
+        <div class="content">
+            <div class="station-banner">
+                <h2>{{ station.name }}</h2>
+                <p>District: <strong>{{ station.district }}</strong> ({{ station.state }}) {% if station.station_code %}| Code: {{ station.station_code }}{% endif %}</p>
+                {% if station.address %}<p style="margin-top: 4px; color: #334155;">{{ station.address }}</p>{% endif %}
+            </div>
+
+            {% if error %}
+                <div class="error-box">{{ error }}</div>
+            {% endif %}
+            {% if messages %}
+                {% for msg in messages %}
+                    <div class="svp-alert {% if msg.tags == 'error' %}svp-alert-error{% else %}svp-alert-success{% endif %}">{{ msg }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="card">
+                <h2 style="font-size: 20px; margin-bottom: 16px;">Create Designated Police Station Account (1-to-1)</h2>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="account_mode" value="create">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="username">Generated Unique Username *</label>
+                            <input type="text" id="username" name="username" value="{{ form_values.username|default:suggested_username }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="password">Initial Password (min 8 chars) *</label>
+                            <div style="display: flex; gap: 8px;">
+                                <input type="text" id="password" name="password" value="{{ form_values.password|default:suggested_password }}" required minlength="8">
+                                <button type="button" class="btn-secondary" onclick="fillRandomPassword()">Generate</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="first_name">Officer First Name / Title</label>
+                            <input type="text" id="first_name" name="first_name" value="{{ form_values.first_name|default:'' }}" placeholder="e.g. SHO {{ station.name }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="last_name">Officer Last Name</label>
+                            <input type="text" id="last_name" name="last_name" value="{{ form_values.last_name|default:'' }}" placeholder="Optional">
+                        </div>
+                        <div class="form-group">
+                            <label for="phone_number">Station / Officer Contact Phone</label>
+                            <input type="text" id="phone_number" name="phone_number" value="{{ form_values.phone_number|default:station.phone }}" placeholder="Contact number">
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Official Email</label>
+                            <input type="email" id="email" name="email" value="{{ form_values.email|default:station.email }}" placeholder="Official email">
+                        </div>
+                        <div class="form-group full" style="flex-direction: row; align-items: center; gap: 10px;">
+                            <input type="checkbox" id="is_supervisor" name="is_supervisor" style="width: 18px; height: 18px;" {% if form_values.is_supervisor %}checked{% endif %}>
+                            <label for="is_supervisor" style="margin: 0;">Station Supervisor Role</label>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">Create Police Station Account for {{ station.name }}</button>
+                </form>
+            </div>
+
+            {% if unassigned_officers %}
+            <div class="card">
+                <h2 style="font-size: 20px; margin-bottom: 10px;">Or Associate an Existing Unassigned Login Account</h2>
+                <p style="font-size: 14.5px; color: #64748b; margin-bottom: 16px;">Link an already-registered login account (preserving its existing username and password) to {{ station.name }}.</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="account_mode" value="existing">
+                    <div class="form-group">
+                        <label for="existing_officer_id">Select Existing Unassigned Account</label>
+                        <select name="existing_officer_id" id="existing_officer_id" required>
+                            <option value="">-- Select Unassigned Account --</option>
+                            {% for off in unassigned_officers %}
+                                <option value="{{ off.id }}">{{ off.username }}{% if off.get_full_name %} ({{ off.get_full_name }}){% endif %} — {% if off.is_active %}Active{% else %}Inactive{% endif %}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-primary" style="background: #0f766e;">Associate Selected Account</button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        function fillRandomPassword() {
+            var upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+            var lower = "abcdefghijkmnopqrstuvwxyz";
+            var digits = "23456789";
+            var symbols = "@#%!*$";
+            var all = upper + lower + digits + symbols;
+            var out = [
+                upper[Math.floor(Math.random() * upper.length)],
+                upper[Math.floor(Math.random() * upper.length)],
+                lower[Math.floor(Math.random() * lower.length)],
+                lower[Math.floor(Math.random() * lower.length)],
+                digits[Math.floor(Math.random() * digits.length)],
+                digits[Math.floor(Math.random() * digits.length)],
+                symbols[Math.floor(Math.random() * symbols.length)],
+                symbols[Math.floor(Math.random() * symbols.length)]
+            ];
+            for (var i = 0; i < 4; i++) {
+                out.push(all[Math.floor(Math.random() * all.length)]);
+            }
+            out.sort(function () { return 0.5 - Math.random(); });
+            document.getElementById("password").value = out.join("");
+        }
+    </script>
+</body>
+</html>

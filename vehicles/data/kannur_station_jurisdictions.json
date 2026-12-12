@@ -1,0 +1,346 @@
+[
+  {
+    "station_code": "KL-KP-1276",
+    "name": "Kannur Town Police Station",
+    "police_district": "Kannur City",
+    "revenue_district": "Kannur",
+    "official_villages": ["Kannur I", "Kannur II", "Kannur", "Puzhathi", "Pallikkunnu", "Elayavoor"],
+    "polygon_villages": ["Kannur", "Puzhathi", "Pallikkunnu", "Elayavoor"]
+  },
+  {
+    "station_code": "KL-KP-1275",
+    "name": "Kannur City Police Station",
+    "police_district": "Kannur City",
+    "revenue_district": "Kannur",
+    "official_villages": ["Kannur Cantonment", "Thottada", "Marakkarkandy", "Burnassery", "Ayikkara", "Thayyil"],
+    "polygon_villages": ["Kannur Cantonment", "Thottada"]
+  },
+  {
+    "station_code": "KL-KP-1270",
+    "name": "Edakkad Police Station",
+    "police_district": "Kannur City",
+    "revenue_district": "Kannur",
+    "official_villages": ["Muzhappilangad", "Kadamboor", "Kadachira", "Mavilayi", "Edakkad"],
+    "polygon_villages": ["Muzhappilangad", "Kadachira", "Mavilayi"]
+  },
+  {
+    "station_code": "KL-KP-1266",
+    "name": "Chakkarakkal Police Station",
+    "police_district": "Kannur City",
+    "revenue_district": "Kannur",
+    "official_villages": ["Iriveri", "Chelora", "Chembilode", "Makreri", "Anjarakandy", "Ancharakandy", "Munderi", "Peralasseri", "Varam", "Chala", "Valiyannur"],
+    "polygon_villages": ["Iriveri", "Chelora", "Ancharakandy", "Munderi", "Peralasseri", "Varam", "Chala"]
+  },
+  {
+    "station_code": "KL-KP-1302",
+    "name": "Valapattanam Police Station",
+    "police_district": "Kannur City",
+    "revenue_district": "Kannur",
+    "official_villages": ["Valapattanam", "Pappinisseri", "Aroli", "Chirakkal", "Azhikode North", "Azhikode South", "Azhikode"],
+    "polygon_villages": ["Valapattanam", "Pappinisseri", "Chirakkal", "Azhikode North", "Azhikode South"]
+  },
+  {
+    "station_code": "KL-KP-1273",
+    "name": "Kannapuram Police Station",
+    "police_district": "Kannur City",
+    "revenue_district": "Kannur",
+    "official_villages": ["Kannapuram", "Cherukunnu", "Kalliasseri", "Kalliassery"],
+    "polygon_villages": ["Kannapuram", "Cherukunnu", "Kalliasseri"]
+  },
+  {
+    "station_code": "KL-KP-1287",
+    "name": "Mayyil Police Station",
+    "police_district": "Kannur City",
+    "revenue_district": "Kannur",
+    "official_villages": ["Maniyoor", "Kuttiattoor", "Malapattam", "Mayyil", "Kayaralam", "Kolacherry", "Narath", "Kannadiparamba", "Cheleri", "Kanhirode"],
+    "polygon_villages": ["Maniyoor", "Kuttiattoor", "Malapattam", "Mayyil", "Kayaralam", "Kolacherry", "Narath", "Kannadiparamba", "Cheleri", "Kanhirode"]
+  },
+  {
+    "station_code": "KL-KP-1286",
+    "name": "Mattannur Police Station",
+    "police_district": "Kannur City",
+    "revenue_district": "Kannur",
+    "official_villages": ["Koodali", "Pattannur", "Kolari", "Keezhallur", "Pazhassi", "Chavassery", "Mattannur", "Sivapuram"],
+    "polygon_villages": ["Koodali", "Pattannur", "Keezhallur", "Chavassery", "Mattannur", "Sivapuram"]
+  },
+  {
+    "station_code": "KL-KP-1284",
+    "name": "Kuthuparamba Police Station",
+    "police_district": "Kannur City",
+    "revenue_district": "Kannur",
+    "official_villages": ["Koothuparamba", "Kuthuparamba", "Kandamkunnu", "Mangattidam", "Paduvilayi", "Kottayam-Malabar"],
+    "polygon_villages": ["Koothuparamba", "Kandamkunnu", "Mangattidam", "Paduvilayi", "Kottayam-Malabar"]
+  },
+  {
+    "station_code": "KL-KP-1304",
+    "name": "Pinarayi Police Station",
+    "police_district": "Kannur City",
+    "revenue_district": "Kannur",
+    "official_villages": ["Pinarayi", "Eruvatti", "Eruvatty", "Pathiriyad"],
+    "polygon_villages": ["Pinarayi", "Eruvatti", "Pathiriyad"]
+  },
+  {
+    "station_code": "KL-KP-1269",
+    "name": "Dharmadam Police Station",
+    "police_district": "Kannur City",
+    "revenue_district": "Kannur",
+    "official_villages": ["Dharmadom", "Dharmadam", "Eranholi"],
+    "polygon_villages": ["Dharmadom", "Eranholi"]
+  },
+  {
+    "station_code": "KL-KP-1299",
+    "name": "Thalasseri Police Station",
+    "police_district": "Kannur City",
+    "revenue_district": "Kannur",
+    "official_villages": ["Thalassery", "Thiruvangad"],
+    "polygon_villages": ["Thalassery"]
+  },
+  {
+    "station_code": "KL-KP-1289",
+    "name": "New Mahe Police Station",
+    "police_district": "Kannur City",
+    "revenue_district": "Kannur",
+    "official_villages": ["New Mahe", "Kodiyeri"],
+    "polygon_villages": ["New Mahe"]
+  },
+  {
+    "station_code": "KL-KP-1280",
+    "name": "Kathirur Police Station",
+    "police_district": "Kannur City",
+    "revenue_district": "Kannur",
+    "official_villages": ["Kadirur", "Kathirur", "Pattiom", "Pattiam"],
+    "polygon_villages": ["Kadirur", "Pattiom"]
+  },
+  {
+    "station_code": "KL-KP-1268",
+    "name": "Chockly Police Station",
+    "police_district": "Kannur City",
+    "revenue_district": "Kannur",
+    "official_villages": ["Chockli", "Chokly", "Peringathur", "Peringalam", "Panniyannur"],
+    "polygon_villages": ["Chockli", "Peringathur", "Panniyannur"]
+  },
+  {
+    "station_code": "KL-KP-1290",
+    "name": "Panoor Police Station",
+    "police_district": "Kannur City",
+    "revenue_district": "Kannur",
+    "official_villages": ["Panoor", "Panur", "Mokeri", "Puthoor"],
+    "polygon_villages": ["Panoor", "Mokeri", "Puthoor"]
+  },
+  {
+    "station_code": "KL-KP-1282",
+    "name": "Kolavallur Police Station",
+    "police_district": "Kannur City",
+    "revenue_district": "Kannur",
+    "official_villages": ["Kolavelloor", "Kolavallur", "Thrippangottur", "Trippangottur", "Kunnothuparamba"],
+    "polygon_villages": ["Kolavelloor", "Thrippangottur"]
+  },
+  {
+    "station_code": "KL-KP-1274",
+    "name": "Kannavam Police Station",
+    "police_district": "Kannur City",
+    "revenue_district": "Kannur",
+    "official_villages": ["Kannavam", "Chittariparamba", "Cheruvanchery", "Manantheri"],
+    "polygon_villages": ["Kannavam", "Cheruvanchery", "Manantheri"]
+  },
+  {
+    "station_code": "KL-KP-1265",
+    "name": "Azheekal Coastal Police Station",
+    "police_district": "Kannur City",
+    "revenue_district": "Kannur",
+    "official_villages": ["Coastal Territorial Waters (Kannur Town to Payyannur)"],
+    "polygon_villages": []
+  },
+  {
+    "station_code": "KL-KP-1300",
+    "name": "Thalasseri Coastal Police Station",
+    "police_district": "Kannur City",
+    "revenue_district": "Kannur",
+    "official_villages": ["Coastal Territorial Waters (Kannur Light House to Mahe Bridge)"],
+    "polygon_villages": []
+  },
+  {
+    "station_code": "KL-KP-1303",
+    "name": "Mattannur Airport Ps",
+    "police_district": "Kannur City",
+    "revenue_district": "Kannur",
+    "official_villages": ["Kannur International Airport Compound (Mattannur)"],
+    "polygon_villages": []
+  },
+  {
+    "station_code": "KL-KP-1277",
+    "name": "Kannur Traffic Police Station",
+    "police_district": "Kannur City",
+    "revenue_district": "Kannur",
+    "official_villages": ["Kannur Corporation Traffic Limits"],
+    "polygon_villages": []
+  },
+  {
+    "station_code": "KL-KP-1278",
+    "name": "Kannur Vanitha Police Station",
+    "police_district": "Kannur City",
+    "revenue_district": "Kannur",
+    "official_villages": ["Kannur City Police District (Women Police Station)"],
+    "polygon_villages": []
+  },
+  {
+    "station_code": "KL-KP-1659",
+    "name": "Kannur Railway P S Police Station",
+    "police_district": "Railway Police",
+    "revenue_district": "Kannur",
+    "official_villages": ["Kannur Railway Corridor & Stations"],
+    "polygon_villages": []
+  },
+  {
+    "station_code": "KL-KP-1298",
+    "name": "Taliparamba Police Station",
+    "police_district": "Kannur Rural",
+    "revenue_district": "Kannur",
+    "official_villages": ["Taliparamba", "Pattuvam", "Andoor", "Anthoor", "Morazha", "Kooveri", "Kuttiyeri", "Panniyoor", "Kurumathur"],
+    "polygon_villages": ["Taliparamba", "Pattuvam", "Kooveri", "Kuttiyeri", "Panniyoor", "Kurumathur"]
+  },
+  {
+    "station_code": "KL-KP-1291",
+    "name": "Pariyaram Police Station",
+    "police_district": "Kannur Rural",
+    "revenue_district": "Kannur",
+    "official_villages": ["Pariyaram", "Kadannappalli", "Cheruthazham", "Panapuzha"],
+    "polygon_villages": ["Pariyaram", "Kadannappalli", "Cheruthazham", "Panapuzha"]
+  },
+  {
+    "station_code": "KL-KP-1292",
+    "name": "Payangadi Police Station",
+    "police_district": "Kannur Rural",
+    "revenue_district": "Kannur",
+    "official_villages": ["Mattool", "Madayi", "Ezhome", "Pazhayangadi"],
+    "polygon_villages": ["Mattool", "Madayi", "Ezhome"]
+  },
+  {
+    "station_code": "KL-KP-1293",
+    "name": "Payyannur Police Station",
+    "police_district": "Kannur Rural",
+    "revenue_district": "Kannur",
+    "official_villages": ["Karivellur", "Peralam", "Korom", "Vellur", "Kunhimangalam", "Ramanthali", "Payyannur"],
+    "polygon_villages": ["Karivellur", "Peralam", "Kunhimangalam", "Ramanthali", "Payyannur"]
+  },
+  {
+    "station_code": "KL-KP-1296",
+    "name": "Peringome Police Station",
+    "police_district": "Kannur Rural",
+    "revenue_district": "Kannur",
+    "official_villages": ["Kankole", "Kankol", "Alapadamba", "Alappadamba", "Eramam", "Kuttoor", "Vellora", "Peringome", "Perinthatta"],
+    "polygon_villages": ["Kankole", "Alapadamba", "Eramam", "Kuttoor", "Vellora", "Peringome", "Perinthatta"]
+  },
+  {
+    "station_code": "KL-KP-1267",
+    "name": "Cherupuzha Police Station",
+    "police_district": "Kannur Rural",
+    "revenue_district": "Kannur",
+    "official_villages": ["Vayakkara", "Thirumeni", "Pulingome", "Cherupuzha"],
+    "polygon_villages": ["Vayakkara", "Thirumeni", "Pulingome"]
+  },
+  {
+    "station_code": "KL-KP-1263",
+    "name": "Alakode Police Station",
+    "police_district": "Kannur Rural",
+    "revenue_district": "Kannur",
+    "official_villages": ["Alakode", "Udayagiri", "Thimiri", "Vellad"],
+    "polygon_villages": ["Alakode", "Thimiri", "Vellad"]
+  },
+  {
+    "station_code": "KL-KP-1283",
+    "name": "Kudiyanmala Police Station",
+    "police_district": "Kannur Rural",
+    "revenue_district": "Kannur",
+    "official_villages": ["Eruvassy", "Eruvessy", "New Naduvil", "Naduvil", "Kudiyanmala"],
+    "polygon_villages": ["Eruvassy", "New Naduvil"]
+  },
+  {
+    "station_code": "KL-KP-1297",
+    "name": "Sreekandapuram Police Station",
+    "police_district": "Kannur Rural",
+    "revenue_district": "Kannur",
+    "official_villages": ["Sreekandapuram", "Chengalai", "Chengalayi", "Chuzhali", "Nediyanga", "Nediyenga"],
+    "polygon_villages": ["Sreekandapuram", "Chengalai", "Chuzhali", "Nediyanga"]
+  },
+  {
+    "station_code": "KL-KP-1294",
+    "name": "Payyavoor Police Station",
+    "police_district": "Kannur Rural",
+    "revenue_district": "Kannur",
+    "official_villages": ["Payyavoor"],
+    "polygon_villages": ["Payyavoor"]
+  },
+  {
+    "station_code": "KL-KP-1271",
+    "name": "Irikkur Police Station",
+    "police_district": "Kannur Rural",
+    "revenue_district": "Kannur",
+    "official_villages": ["Irikkur", "Kalliad", "Padiyoor"],
+    "polygon_villages": ["Irikkur", "Kalliad", "Padiyoor"]
+  },
+  {
+    "station_code": "KL-KP-1301",
+    "name": "Ulikkal Police Station",
+    "police_district": "Kannur Rural",
+    "revenue_district": "Kannur",
+    "official_villages": ["Vayathur", "Nuchiyad", "Nuchiad", "Ulikkal"],
+    "polygon_villages": ["Vayathur", "Nuchiyad"]
+  },
+  {
+    "station_code": "KL-KP-1272",
+    "name": "Iritty Police Station",
+    "police_district": "Kannur Rural",
+    "revenue_district": "Kannur",
+    "official_villages": ["Payam", "Keezhur", "Vilamana", "Iritty"],
+    "polygon_villages": ["Payam", "Keezhur", "Vilamana"]
+  },
+  {
+    "station_code": "KL-KP-1279",
+    "name": "Karikottakari Police Station",
+    "police_district": "Kannur Rural",
+    "revenue_district": "Kannur",
+    "official_villages": ["Ayyankunnu", "Karikottakari"],
+    "polygon_villages": ["Ayyankunnu"]
+  },
+  {
+    "station_code": "KL-KP-1264",
+    "name": "Aralam Police Station",
+    "police_district": "Kannur Rural",
+    "revenue_district": "Kannur",
+    "official_villages": ["Aralam"],
+    "polygon_villages": ["Aralam"]
+  },
+  {
+    "station_code": "KL-KP-1288",
+    "name": "Muzhakkunnu Police Station",
+    "police_district": "Kannur Rural",
+    "revenue_district": "Kannur",
+    "official_villages": ["Muzhakkunnu", "Thillenkeri", "Thillankeri"],
+    "polygon_villages": ["Muzhakkunnu", "Thillenkeri"]
+  },
+  {
+    "station_code": "KL-KP-1285",
+    "name": "Maloor Police Station",
+    "police_district": "Kannur Rural",
+    "revenue_district": "Kannur",
+    "official_villages": ["Tholambra", "Maloor"],
+    "polygon_villages": ["Tholambra"]
+  },
+  {
+    "station_code": "KL-KP-1295",
+    "name": "Peravoor Police Station",
+    "police_district": "Kannur Rural",
+    "revenue_district": "Kannur",
+    "official_villages": ["Manathana", "Vellarvelly", "Vellarvally", "Vekkalam", "Koloyad", "Kolayad", "Peravoor"],
+    "polygon_villages": ["Manathana", "Vellarvelly", "Vekkalam", "Koloyad"]
+  },
+  {
+    "station_code": "KL-KP-1281",
+    "name": "Kelakam Police Station",
+    "police_district": "Kannur Rural",
+    "revenue_district": "Kannur",
+    "official_villages": ["Kelakam", "Kottiyoor", "Kanichar"],
+    "polygon_villages": ["Kelakam", "Kottiyoor", "Kanichar"]
+  }
+]

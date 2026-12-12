@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Police Stations &amp; Jurisdictions - Admin</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f0f2f5;
+            color: #1f2937;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 260px;
+            min-height: 100vh;
+            background: #111827;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 100;
+        }
+
+        .sidebar-logo {
+            padding: 28px 24px 20px;
+            border-bottom: 1px solid #1f2937;
+        }
+
+        .sidebar-logo h2 {
+            font-size: 22px;
+            font-weight: 800;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-logo p {
+            color: #6b7280;
+            font-size: 13.5px;
+            margin-top: 4px;
+            padding-left: 34px;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 20px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .nav-label {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #4b5563;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 10px 10px 6px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15.5px;
+            color: #9ca3af;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item:hover {
+            background: #1f2937;
+            color: white;
+        }
+
+        .nav-item.active {
+            background: #1d4ed8;
+            color: white;
+        }
+
+        .nav-item .icon {
+            font-size: 19px;
+            width: 22px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            padding: 16px 14px;
+            border-top: 1px solid #1f2937;
+        }
+
+        .logout-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15.5px;
+            color: #f87171;
+            transition: all 0.2s ease;
+        }
+
+        .logout-link:hover {
+            background: #450a0a;
+            color: #fca5a5;
+        }
+
+        .main {
+            margin-left: 260px;
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background: white;
+            padding: 18px 35px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #e5e7eb;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .topbar h1 {
+            font-size: 26px;
+            font-weight: 800;
+            color: #111827;
+        }
+
+        .content {
+            padding: 26px 32px;
+            width: 100%;
+        }
+
+        .alert-msg {
+            margin-bottom: 18px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .alert-error {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .alert-success {
+            background: #f0fdf4;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .card {
+            background: white;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e5e7eb;
+            margin-bottom: 24px;
+        }
+
+        .card h2 {
+            font-size: 20px;
+            color: #111827;
+            margin-bottom: 16px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 14px;
+            min-width: 0;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 15px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 15.5px;
+            font-family: inherit;
+            background: #f9fafb;
+            color: #111827;
+        }
+
+        .btn-primary {
+            background: #1d4ed8;
+            color: white;
+            border: none;
+            padding: 11px 22px;
+            border-radius: 8px;
+            font-size: 15.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background: #1e40af;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 13px 16px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 15px;
+        }
+
+        th {
+            background: #f8fafc;
+            font-weight: 700;
+            color: #4b5563;
+            font-size: 14px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 960px) {
+            body {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                position: static;
+                width: 100%;
+                min-height: auto;
+            }
+
+            .sidebar-nav {
+                flex-direction: row;
+                flex-wrap: wrap;
+                padding: 10px 14px;
+            }
+
+            .nav-label {
+                display: none;
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .content {
+                padding: 18px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    {% include "vehicles/_theme_assets.html" %}
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <h2>🛡️ Admin Portal</h2>
+            <p>Stolen Vehicle System</p>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-label">Overview</div>
+            <a href="{% url 'admin_dashboard' %}" class="nav-item">
+                <span class="icon">📊</span> Dashboard
+            </a>
+            <div class="nav-label" style="margin-top:8px;">Reports</div>
+            <a href="{% url 'admin_reports' %}" class="nav-item">
+                <span class="icon">📋</span> View All Reports
+            </a>
+            <div class="nav-label" style="margin-top:8px;">Police Stations &amp; Accounts</div>
+            <a href="{% url 'admin_police_stations' %}" class="nav-item active">
+                <span class="icon">🏛️</span> Police Stations
+            </a>
+            <a href="{% url 'add_officer' %}" class="nav-item">
+                <span class="icon">➕</span> Add Station Account
+            </a>
+            <a href="{% url 'manage_officers' %}" class="nav-item">
+                <span class="icon">👮</span> Police Station Management
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            {% include "vehicles/_theme_toggle_btn.html" %}
+            <a href="{% url 'logout' %}" class="logout-link">
+                <span class="icon">🚪</span> Logout
+            </a>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="topbar">
+            <h1>Police Stations &amp; Jurisdiction Boundaries</h1>
+        </div>
+        <div class="content">
+            {% if messages %}
+                {% for msg in messages %}
+                    <div class="alert-msg {% if msg.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
+                        {{ msg }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="card">
+                <h2>Add / Update Police Station &amp; GeoJSON Jurisdiction Boundary</h2>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>State</label>
+                            <input type="text" name="state" value="Kerala" required>
+                        </div>
+                        <div class="form-group">
+                            <label>District (Revenue District)</label>
+                            <input type="text" name="district" placeholder="e.g. Kannur" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Police District (Optional)</label>
+                            <input type="text" name="police_district" placeholder="e.g. Kannur City / Kannur Rural">
+                        </div>
+                        <div class="form-group">
+                            <label>Police Station Name</label>
+                            <input type="text" name="name" placeholder="e.g. Thalasseri Police Station" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Station Code (Optional)</label>
+                            <input type="text" name="station_code" placeholder="e.g. KL-KP-1299">
+                        </div>
+                        <div class="form-group full">
+                            <label>Jurisdiction Villages (Optional, comma-separated)</label>
+                            <input type="text" name="jurisdiction_villages" placeholder="e.g. Thalassery, Thiruvangad, Eranholi">
+                        </div>
+                        <div class="form-group">
+                            <label>Latitude (Optional)</label>
+                            <input type="text" name="latitude" placeholder="e.g. 11.7480000">
+                        </div>
+                        <div class="form-group">
+                            <label>Longitude (Optional)</label>
+                            <input type="text" name="longitude" placeholder="e.g. 75.4929000">
+                        </div>
+                        <div class="form-group full">
+                            <label>Station Address (Optional)</label>
+                            <input type="text" name="address" placeholder="Station address">
+                        </div>
+                        <div class="form-group full">
+                            <label>Jurisdiction Boundary GeoJSON (Polygon / MultiPolygon / Feature)</label>
+                            <textarea name="jurisdiction_geojson" rows="4" placeholder='{"type": "Polygon", "coordinates": [[[lng, lat], ...]]}' style="font-family: monospace;"></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">Save Police Station</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+                    <h2 style="margin-bottom: 0;">Registered Police Stations ({{ total_stations }})</h2>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap; font-size: 14px; font-weight: 700;">
+                        <span style="background: #dcfce7; color: #166534; padding: 6px 12px; border-radius: 14px;">Created: {{ created_count }}</span>
+                        <span style="background: #fef3c7; color: #92400e; padding: 6px 12px; border-radius: 14px;">Not Created: {{ not_created_count }}</span>
+                        <span style="background: #fee2e2; color: #991b1b; padding: 6px 12px; border-radius: 14px;">Inactive: {{ inactive_count }}</span>
+                    </div>
+                </div>
+
+                <form method="get" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; align-items: center;">
+                    <input type="text" name="q" value="{{ search_query }}" placeholder="Search station name, code, village, or username..." style="flex: 1; min-width: 220px;">
+                    <select name="district" style="width: auto; min-width: 170px;">
+                        <option value="">All Districts</option>
+                        {% for d in districts %}
+                            <option value="{{ d }}" {% if district_filter == d %}selected{% endif %}>{{ d }}</option>
+                        {% endfor %}
+                    </select>
+                    <select name="status" style="width: auto; min-width: 190px;">
+                        <option value="">All Account Statuses</option>
+                        <option value="created" {% if status_filter == 'created' %}selected{% endif %}>Created</option>
+                        <option value="not_created" {% if status_filter == 'not_created' %}selected{% endif %}>Not Created</option>
+                        <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive</option>
+                    </select>
+                    <button type="submit" class="btn-primary">Filter</button>
+                    <a href="{% url 'admin_police_stations' %}" style="padding: 11px 16px; background: #e2e8f0; color: #1e293b; border-radius: 8px; text-decoration: none; font-weight: 600;">Reset</a>
+                </form>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Station Name</th>
+                                <th>District / Police District</th>
+                                <th>Jurisdiction Villages</th>
+                                <th>Code</th>
+                                <th>Coordinates</th>
+                                <th>Boundary Data</th>
+                                <th>Account Status</th>
+                                <th>Police Station Account</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in station_rows %}
+                            <tr>
+                                <td><strong>{{ row.station.name }}</strong></td>
+                                <td>
+                                    <div>{{ row.station.revenue_district|default:row.station.district }}</div>
+                                    {% if row.station.police_district and row.station.police_district != row.station.district %}
+                                        <small style="color: #1d4ed8; font-weight: 600;">{{ row.station.police_district }}</small>
+                                    {% endif %}
+                                </td>
+                                <td style="font-size: 13px; color: #4b5563; max-width: 220px;">
+                                    {% if row.station.jurisdiction_villages %}
+                                        {{ row.station.jurisdiction_villages|slice:":4"|join:", " }}{% if row.station.jurisdiction_villages|length > 4 %} <small>(+{{ row.station.jurisdiction_villages|length|add:"-4" }} more)</small>{% endif %}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td style="font-family: monospace;">{{ row.station.station_code|default:"-" }}</td>
+                                <td style="font-family: monospace; font-size: 13px;">
+                                    {% if row.station.latitude and row.station.longitude %}
+                                        {{ row.station.latitude }}, {{ row.station.longitude }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if row.station.jurisdiction_geojson %}
+                                        <span style="background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 12px; font-size: 13px; font-weight: 700;">GeoJSON Loaded</span>
+                                    {% else %}
+                                        <span style="background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 12px; font-size: 13px; font-weight: 700;">No Boundary Polygon</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if row.account_status == "Created" %}
+                                        <span style="background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 12px; font-size: 13px; font-weight: 700;">Created</span>
+                                        <div style="font-family: monospace; font-size: 13px; color: #334155; margin-top: 4px;">{{ row.officer.username }}</div>
+                                    {% elif row.account_status == "Inactive" %}
+                                        <span style="background: #fee2e2; color: #991b1b; padding: 4px 10px; border-radius: 12px; font-size: 13px; font-weight: 700;">Inactive</span>
+                                        <div style="font-family: monospace; font-size: 13px; color: #6b7280; margin-top: 4px;">{{ row.officer.username }}</div>
+                                    {% else %}
+                                        <span style="background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 12px; font-size: 13px; font-weight: 700;">Not Created</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if row.account_status == "Not Created" %}
+                                        <a href="{% url 'admin_create_station_officer' row.station.id %}"
+                                           style="display: inline-block; background: #1d4ed8; color: white; padding: 8px 12px; border-radius: 7px; text-decoration: none; font-size: 13.5px; font-weight: 600;">
+                                            + Create Police Station Account
+                                        </a>
+                                    {% else %}
+                                        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                                            <a href="{% url 'admin_edit_officer' row.officer.id %}?next={{ request.get_full_path|urlencode }}"
+                                               style="display: inline-block; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 6px 10px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 600;">
+                                                Edit / Reset Password
+                                            </a>
+                                            <form method="post" action="{% url 'toggle_officer' row.officer.id %}" style="margin: 0;">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                                {% if row.officer.is_active %}
+                                                    <button type="submit" style="background: #fef2f2; color: #b91c1c; border: 1px solid #fca5a5; padding: 6px 10px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;">Deactivate</button>
+                                                {% else %}
+                                                    <button type="submit" style="background: #f0fdf4; color: #15803d; border: 1px solid #86efac; padding: 6px 10px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;">Activate</button>
+                                                {% endif %}
+                                            </form>
+                                        </div>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="8" style="text-align: center; padding: 24px; color: #6b7280;">No matching police stations found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

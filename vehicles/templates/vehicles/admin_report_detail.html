@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Details - Admin</title>
+
+    <!-- Leaflet & MapLibre CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #f0f4fd 0%, #e0eafc 100%);
+            min-height: 100vh;
+            color: #172033;
+            display: flex;
+        }
+
+        /* =========================
+           SIDEBAR
+        ========================= */
+        .sidebar {
+            width: 260px;
+            min-height: 100vh;
+            background: #111827;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 100;
+        }
+
+        .sidebar-logo {
+            padding: 28px 24px 20px;
+            border-bottom: 1px solid #1f2937;
+        }
+
+        .sidebar-logo h2 {
+            font-size: 22px;
+            font-weight: 800;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-logo p {
+            color: #6b7280;
+            font-size: 13.5px;
+            margin-top: 4px;
+            padding-left: 34px;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 20px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .nav-label {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #4b5563;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 10px 10px 6px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15.5px;
+            color: #9ca3af;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item:hover {
+            background: #1f2937;
+            color: white;
+        }
+
+        .nav-item.active {
+            background: #1d4ed8;
+            color: white;
+        }
+
+        .nav-item .icon {
+            font-size: 19px;
+            width: 22px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            padding: 16px 14px;
+            border-top: 1px solid #1f2937;
+        }
+
+        .logout-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15.5px;
+            color: #f87171;
+            transition: all 0.2s ease;
+        }
+
+        .logout-link:hover {
+            background: #450a0a;
+            color: #fca5a5;
+        }
+
+        /* =========================
+           MAIN CONTENT
+        ========================= */
+        .main {
+            margin-left: 260px;
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background: white;
+            padding: 15px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #e5e7eb;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .topbar h1 {
+            font-size: 25px;
+            font-weight: 800;
+            color: #111827;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .welcome-badge {
+            background: #f3f4f6;
+            padding: 8px 13px;
+            border-radius: 8px;
+            font-size: 14.5px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .btn-back {
+            text-decoration: none;
+            padding: 8px 14px;
+            font-size: 14.5px;
+            background: #f3f4f6;
+            color: #374151;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .btn-back:hover {
+            background: #e5e7eb;
+        }
+
+        .content {
+            padding: 20px 24px 32px;
+            max-width: 1700px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .layout-grid {
+            display: grid;
+            grid-template-columns: minmax(300px, 0.96fr) minmax(370px, 1.18fr) minmax(340px, 1.06fr);
+            gap: 18px;
+            align-items: start;
+        }
+
+        .left-sidebar,
+        .right-main,
+        .right-extra {
+            min-width: 0;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 18px 20px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+            margin-bottom: 16px;
+        }
+
+        .card:last-child {
+            margin-bottom: 0;
+        }
+
+        .card-title {
+            font-size: 18.5px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #1e3a8a 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 14px;
+            padding-bottom: 9px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Image styling */
+        .image-container {
+            width: 100%;
+            height: 205px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .vehicle-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .clickable-image {
+            cursor: zoom-in;
+            transition: opacity 0.2s;
+        }
+
+        .clickable-image:hover {
+            opacity: 0.92;
+        }
+
+        .no-image {
+            color: #94a3b8;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .document-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 11px 14px;
+            border-radius: 9px;
+            text-decoration: none;
+            color: #2563eb;
+            font-size: 14.5px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            margin-bottom: 14px;
+        }
+
+        .document-link:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 11px;
+        }
+
+        .info-item {
+            background: #f8fafc;
+            padding: 10px 12px;
+            border-radius: 9px;
+            border: 1px solid #e2e8f0;
+            min-width: 0;
+        }
+
+        .info-item.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .info-label {
+            display: block;
+            font-size: 12.5px;
+            color: #64748b;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.45px;
+            margin-bottom: 3px;
+        }
+
+        .info-value {
+            font-size: 15.5px;
+            color: #0f172a;
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-block;
+        }
+
+        .status-pending {
+            background: #fef08a;
+            color: #854d0e;
+        }
+
+        .status-under-verification {
+            background: #bfdbfe;
+            color: #1e40af;
+        }
+
+        .status-verified {
+            background: #fde047;
+            color: #a16207;
+        }
+
+        .status-recovery-requested {
+            background: #fca5a5;
+            color: #991b1b;
+        }
+
+        .status-recovered {
+            background: #bbf7d0;
+            color: #166534;
+        }
+
+        .status-rejected {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .status-default {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        /* Map Styles */
+        #locationMap {
+            width: 100%;
+            height: 275px;
+            margin-top: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            overflow: hidden;
+            display: block;
+        }
+
+        .map-btn-container {
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .btn-google-maps {
+            display: inline-block;
+            background: #fff;
+            color: #172033;
+            border: 1px solid #cbd5e1;
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14.5px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .btn-google-maps:hover {
+            background: #f8fafc;
+            border-color: #94a3b8;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        /* Form Styles for Admin Assignment */
+        .assignment-form {
+            background: #f8fafc;
+            padding: 14px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            margin-top: 14px;
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 0;
+            flex-grow: 1;
+            min-width: 0;
+        }
+
+        .form-group.full-span {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 5px;
+        }
+
+        input[type="text"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: white;
+            font-size: 15px;
+            color: #1f2937;
+            outline: none;
+            transition: border-color 0.2s ease;
+            font-family: inherit;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 68px;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus,
+        select:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px #dbeafe;
+        }
+
+        .alert-msg {
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 16.5px;
+            font-weight: 600;
+        }
+
+        .alert-success {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+        }
+
+        .alert-error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+        }
+
+        .fir-locked-box {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            padding: 12px 14px;
+            color: #166534;
+            font-weight: 700;
+            font-family: monospace;
+            font-size: 17px;
+        }
+
+        .fir-confirm-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 11px 13px;
+            border-radius: 8px;
+            margin-top: 8px;
+        }
+
+        .fir-confirm-row input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .fir-confirm-row label {
+            margin: 0;
+            font-size: 15.5px;
+            color: #1e3a8a;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+        }
+
+        .audit-accordion {
+            margin-top: 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #f8fafc;
+            overflow: hidden;
+        }
+
+        .audit-accordion summary {
+            cursor: pointer;
+            padding: 10px 14px;
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #1e3a8a;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            user-select: none;
+            list-style: none;
+        }
+
+        .audit-accordion summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .audit-accordion[open] summary {
+            border-bottom: 1px solid #e2e8f0;
+            background: #eff6ff;
+        }
+
+        .audit-count-pill {
+            background: #dbeafe;
+            color: #1e40af;
+            border-radius: 999px;
+            padding: 2px 9px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .audit-table-wrap {
+            overflow-x: auto;
+            background: #ffffff;
+        }
+
+        .audit-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+
+        .audit-table th {
+            text-align: left;
+            padding: 8px 10px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .audit-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #0f172a;
+            vertical-align: top;
+        }
+
+        @media (max-width: 1459px) {
+            .layout-grid {
+                grid-template-columns: minmax(300px, 0.92fr) minmax(380px, 1.2fr);
+                gap: 16px;
+            }
+
+            .right-extra {
+                grid-column: 1 / -1;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 16px;
+                align-items: start;
+            }
+
+            .right-extra .card {
+                margin-bottom: 0;
+            }
+        }
+
+        @media (max-width: 991px) {
+            body {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                position: static;
+                width: 100%;
+                min-height: auto;
+            }
+
+            .sidebar-nav {
+                flex-direction: row;
+                flex-wrap: wrap;
+                padding: 10px 14px;
+            }
+
+            .nav-label {
+                display: none;
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .content {
+                padding: 16px;
+            }
+
+            .layout-grid,
+            .right-extra {
+                grid-template-columns: 1fr;
+            }
+
+            .info-grid,
+            .form-grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .assigned-tag {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 15.5px;
+            font-weight: 600;
+        }
+
+        .unassigned-tag {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 15.5px;
+            font-weight: 600;
+        }
+
+        .remarks-box {
+            background: white;
+            border-left: 4px solid #94a3b8;
+            padding: 12px 15px;
+            font-size: 16.5px;
+            color: #334155;
+            font-style: italic;
+            border-radius: 0 8px 8px 0;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+    {% include "vehicles/_theme_assets.html" %}
+</head>
+
+<body>
+    <!-- =========================
+         SIDEBAR
+    ========================= -->
+
+    <div class="sidebar">
+
+        <div class="sidebar-logo">
+            <h2>🛡️ Admin Portal</h2>
+            <p>Stolen Vehicle System</p>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <div class="nav-label">Overview</div>
+            <a href="{% url 'admin_dashboard' %}" class="nav-item">
+                <span class="icon">📊</span> Dashboard
+            </a>
+
+            <div class="nav-label" style="margin-top: 8px;">Reports</div>
+            <a href="{% url 'admin_reports' %}" class="nav-item active">
+                <span class="icon">📋</span> View All Reports
+            </a>
+
+            <div class="nav-label" style="margin-top: 8px;">Police Stations &amp; Accounts</div>
+            <a href="{% url 'admin_police_stations' %}" class="nav-item">
+                <span class="icon">🏛️</span> Police Stations
+            </a>
+            <a href="{% url 'add_officer' %}" class="nav-item">
+                <span class="icon">➕</span> Add Station Account
+            </a>
+            <a href="{% url 'manage_officers' %}" class="nav-item">
+                <span class="icon">👮</span> Police Station Management
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            {% include "vehicles/_theme_toggle_btn.html" %}
+            <a href="{% url 'logout' %}" class="logout-link">
+                <span class="icon">🚪</span> Logout
+            </a>
+        </div>
+
+    </div>
+
+
+
+
+
+    <!-- =========================
+         MAIN CONTENT
+    ========================= -->
+    <div class="main">
+        <div class="topbar">
+            <h1>Report Details</h1>
+            <div class="topbar-right">
+                <a href="{% url 'officer_report_pdf' report.id %}?download=1" class="btn-back"
+                    style="background: #1d4ed8; color: white; border-color: #1d4ed8;">
+                    Download FIR PDF
+                </a>
+                <a href="{% url 'admin_reports' %}" class="btn-back">
+                    ← Back to Reports
+                </a>
+                <span class="welcome-badge">Ref: {{ report.report_reference_number|default:report.id }} - {{ report.vehicle.registration_number }}</span>
+            </div>
+        </div>
+        <div class="content">
+
+            {% if messages %}
+            {% for msg in messages %}
+            <div class="alert-msg {% if msg.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
+                {{ msg }}
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            <div class="layout-grid">
+
+                <!-- LEFT COLUMN: Core Report Info, Media & Official Verification / FIR -->
+                <div class="left-sidebar">
+                    <div class="card">
+                        <div class="card-title">📷 Media &amp; Case Overview</div>
+                        <div class="image-container">
+                            {% if report.vehicle_image %}
+                            <img src="{{ report.vehicle_image.url }}" alt="Vehicle Image"
+                                class="vehicle-image clickable-image" onclick="openModal()" title="Click to zoom">
+                            {% else %}
+                            <div class="no-image">No Image Provided</div>
+                            {% endif %}
+                        </div>
+
+                        {% if report.document %}
+                        <a href="{{ report.document.url }}" target="_blank" class="document-link">
+                            📄 View Attached Document
+                        </a>
+                        {% endif %}
+
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">Report Reference No.</span>
+                                <span class="info-value" style="font-family: monospace;">{{ report.report_reference_number|default:"Pending" }}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Verification Reference No.</span>
+                                <span class="info-value" style="font-family: monospace;">{{ report.verification_reference_number|default:"Allocated upon verification" }}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Official FIR Number</span>
+                                <span class="info-value" style="font-family: monospace;">
+                                    {% if report.is_official_fir_available %}
+                                    <span style="color: #166534;">{{ report.fir_number }}</span>
+                                    {% else %}
+                                    <span style="color: #b45309; font-family: inherit;">Awaiting Official Police Entry</span>
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Status</span>
+                                <span class="status-badge 
+                                    {% if report.status == 'Pending' %}status-pending
+                                    {% elif report.status == 'Under Verification' %}status-under-verification
+                                    {% elif report.status == 'Verified' %}status-verified
+                                    {% elif report.status == 'Recovery Requested' %}status-recovery-requested
+                                    {% elif report.status == 'Recovered' %}status-recovered
+                                    {% elif report.status == 'Rejected' %}status-rejected
+                                    {% else %}status-default{% endif %}
+                                ">
+                                    {{ report.status }}
+                                </span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Reported By (Complainant)</span>
+                                <span class="info-value">👤 {{ report.reported_by.get_full_name|default:report.reported_by.username }}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Complainant Mobile Number</span>
+                                <span class="info-value" style="font-family: monospace;">📱 {{ report.complainant_mobile|default:report.reported_by.profile.phone_number|default:"Not Specified" }}</span>
+                            </div>
+                            <div class="info-item full-width">
+                                <span class="info-label">Theft Date</span>
+                                <span class="info-value">📅 {{ report.theft_date|date:"M d, Y" }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">📄 Official Verification &amp; FIR Management</div>
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="update_fir">
+
+                            <div class="form-grid-2">
+                                <div class="form-group">
+                                    <label for="admin_status">Verification Status</label>
+                                    <select name="status" id="admin_status">
+                                        <option value="Pending">Pending</option>
+                                        <option value="Under Verification">Under Verification</option>
+                                        <option value="Verified">Verified</option>
+                                        <option value="Recovery Requested">Recovery Requested</option>
+                                        <option value="Recovered">Recovered</option>
+                                        <option value="Rejected">Rejected</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="admin_occ_time">Occurrence Time</label>
+                                    <input type="text" name="occurrence_time" id="admin_occ_time"
+                                        value="{{ report.occurrence_time }}" placeholder="e.g. 10:30 PM">
+                                </div>
+
+                                <div class="form-group full-span">
+                                    <label for="admin_fir_number">Official Police FIR Number</label>
+                                    {% if report.is_fir_confirmed and report.fir_number %}
+                                    <div class="fir-locked-box">{{ report.fir_number }}</div>
+                                    <input type="hidden" name="fir_number" value="{{ report.fir_number }}">
+                                    <small style="display: block; margin-top: 5px; color: #166534; font-size: 13px;">
+                                        Registered on {{ report.fir_registered_at|date:"M d, Y h:i A" }} (Locked)
+                                    </small>
+                                    {% else %}
+                                    <input type="text" name="fir_number" id="admin_fir_number"
+                                        value="{{ report.fir_number|default:'' }}" placeholder="e.g. FIR/2026/00123"
+                                        style="text-transform: uppercase; font-family: monospace;">
+                                    <div class="fir-confirm-row">
+                                        <input type="checkbox" name="confirm_fir" id="admin_confirm_fir">
+                                        <label for="admin_confirm_fir">Confirm Official Police FIR Registration</label>
+                                    </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="admin_district">District</label>
+                                    <input type="text" name="district" id="admin_district" value="{{ report.district }}"
+                                        placeholder="Police District">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="admin_police_station">Police Station</label>
+                                    <input type="text" name="police_station" id="admin_police_station"
+                                        value="{{ report.police_station }}" placeholder="Police Station">
+                                </div>
+
+                                <div class="form-group full-span">
+                                    <label for="admin_acts">Act(s) and Section(s)</label>
+                                    <input type="text" name="acts_and_sections" id="admin_acts"
+                                        value="{{ report.acts_and_sections }}">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="admin_guardian">Informant Father's / Husband's Name</label>
+                                    <input type="text" name="complainant_guardian_name" id="admin_guardian"
+                                        value="{{ report.complainant_guardian_name }}">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="admin_accused">Known / Suspected / Unknown Accused</label>
+                                    <input type="text" name="accused_details" id="admin_accused"
+                                        value="{{ report.accused_details }}">
+                                </div>
+
+                                <div class="form-group full-span">
+                                    <label for="admin_address">Informant Address</label>
+                                    <textarea name="complainant_address" id="admin_address"
+                                        rows="2" style="min-height: 58px;">{{ report.complainant_address }}</textarea>
+                                </div>
+
+                                <div class="form-group full-span">
+                                    <label for="admin_remarks">Police Station / Admin Remarks</label>
+                                    <textarea name="officer_remarks" id="admin_remarks"
+                                        rows="2" style="min-height: 66px;">{{ report.officer_remarks }}</textarea>
+                                </div>
+
+                                <div class="form-group full-span">
+                                    <label for="admin_additional_notes">Additional Information / Investigation Notes
+                                        (Included in FIR PDF)</label>
+                                    <textarea name="additional_fir_notes" id="admin_additional_notes" rows="3"
+                                        style="min-height: 70px;"
+                                        placeholder="Enter additional investigation notes for the FIR document...">{{ report.additional_fir_notes }}</textarea>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn-primary">Save Verification &amp; FIR Details</button>
+                        </form>
+                        <script>
+                            document.getElementById("admin_status").value = "{{ report.status|escapejs }}";
+                        </script>
+                    </div>
+                </div>
+
+                <!-- MIDDLE COLUMN: Case Investigation & Vehicle Details -->
+                <div class="right-main">
+
+                    <div class="card">
+                        <div class="card-title">🕵️ Case Investigation Assignment</div>
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="update_investigation">
+                            <div class="form-grid-2">
+                                <div class="form-group">
+                                    <label for="admin_io_name">Investigating Officer Name *</label>
+                                    <input type="text" name="investigating_officer_name" id="admin_io_name"
+                                        value="{{ report.investigating_officer_name }}" placeholder="e.g. SI Arun Kumar"
+                                        required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="admin_io_desig">Rank / Designation *</label>
+                                    <input type="text" name="investigating_officer_designation" id="admin_io_desig"
+                                        value="{{ report.investigating_officer_designation }}"
+                                        placeholder="e.g. Sub Inspector" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="admin_io_badge">Identification Number (Optional)</label>
+                                    <input type="text" name="investigating_officer_badge" id="admin_io_badge"
+                                        value="{{ report.investigating_officer_badge }}"
+                                        placeholder="Optional ID / Badge No.">
+                                </div>
+                                <div class="form-group">
+                                    <label for="admin_action_taken">Action Taken</label>
+                                    <input type="text" name="action_taken" id="admin_action_taken"
+                                        value="{{ report.action_taken }}" placeholder="Action taken on report">
+                                </div>
+                                <div class="form-group full-span">
+                                    <label for="admin_io_notes">Investigation Notes (Included in FIR PDF)</label>
+                                    <textarea name="additional_fir_notes" id="admin_io_notes" rows="3"
+                                        placeholder="Enter investigation notes for audit log and FIR PDF...">{{ report.additional_fir_notes }}</textarea>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-primary" style="background: #0f766e;">Save Case Investigation Assignment</button>
+                        </form>
+
+                        {% if investigation_history %}
+                        <details class="audit-accordion">
+                            <summary>
+                                <span>Investigation &amp; Notes Audit History</span>
+                                <span class="audit-count-pill">{{ investigation_history|length }}</span>
+                            </summary>
+                            <div class="audit-table-wrap">
+                                <table class="audit-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Investigating Officer</th>
+                                            <th>Action Taken</th>
+                                            <th>Previous Notes</th>
+                                            <th>Updated Notes</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for ih in investigation_history %}
+                                        <tr>
+                                            <td>
+                                                <strong>{{ ih.investigating_officer_name|default:"-" }}</strong>
+                                                {% if ih.investigating_officer_designation %}<br><small style="color: #64748b;">{{ ih.investigating_officer_designation }}</small>{% endif %}
+                                            </td>
+                                            <td>{{ ih.action_taken|default:"-" }}</td>
+                                            <td style="color: #64748b;">{{ ih.previous_investigation_notes|default:"-"|truncatechars:60 }}</td>
+                                            <td>{{ ih.investigation_notes|default:"-"|truncatechars:80 }}</td>
+                                            <td style="white-space: nowrap;">{{ ih.updated_at|date:"M d, Y H:i" }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </details>
+                        {% endif %}
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">🚗 Vehicle Specifications</div>
+                        <div class="info-grid">
+                            <div class="info-item full-width">
+                                <span class="info-label">Registration Number</span>
+                                <span class="info-value" style="font-size: 21px; color: #1d4ed8; letter-spacing: 1px;">
+                                    {{ report.vehicle.registration_number }}
+                                </span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Make &amp; Model</span>
+                                <span class="info-value">{{ report.vehicle.display_make_model }} ({{ report.vehicle.display_year }})</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Type &amp; Color</span>
+                                <span class="info-value">{{ report.vehicle.vehicle_type }} - {{ report.vehicle.color }}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Chassis Number</span>
+                                <span class="info-value" style="font-family: monospace;">{{ report.vehicle.display_chassis_number }}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Engine Number</span>
+                                <span class="info-value" style="font-family: monospace;">{{ report.vehicle.display_engine_number }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">🛠️ Update / Verify Missing Vehicle Details</div>
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="update_vehicle">
+                            <div class="form-grid-2">
+                                <div class="form-group">
+                                    <label>Manufacturer / Make</label>
+                                    <input type="text" name="vehicle_make" value="{{ report.vehicle.make }}"
+                                        placeholder="Enter manufacturer">
+                                </div>
+                                <div class="form-group">
+                                    <label>Model</label>
+                                    <input type="text" name="vehicle_model" value="{{ report.vehicle.model }}"
+                                        placeholder="Enter model">
+                                </div>
+                                <div class="form-group">
+                                    <label>Vehicle Type</label>
+                                    <select name="vehicle_type">
+                                        <option value="Car" {% if report.vehicle.vehicle_type == 'Car' %}selected{% endif %}>Car</option>
+                                        <option value="Bike" {% if report.vehicle.vehicle_type == 'Bike' %}selected{% endif %}>Bike</option>
+                                        <option value="Truck" {% if report.vehicle.vehicle_type == 'Truck' %}selected{% endif %}>Truck</option>
+                                        <option value="Bus" {% if report.vehicle.vehicle_type == 'Bus' %}selected{% endif %}>Bus</option>
+                                        <option value="Other" {% if report.vehicle.vehicle_type == 'Other' %}selected{% endif %}>Other</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Colour</label>
+                                    <input type="text" name="vehicle_color" value="{{ report.vehicle.color }}" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Year of Manufacture</label>
+                                    <input type="text" name="vehicle_year" value="{{ report.vehicle.year|default:'' }}"
+                                        placeholder="e.g. 2022">
+                                </div>
+                                <div class="form-group">
+                                    <label>Verification Note</label>
+                                    <input type="text" name="vehicle_audit_note"
+                                        placeholder="e.g. Verified via RTO record">
+                                </div>
+                                <div class="form-group">
+                                    <label>Chassis Number (16 chars)</label>
+                                    <input type="text" name="vehicle_chassis_number" maxlength="16"
+                                        placeholder="{{ report.vehicle.display_chassis_number }}"
+                                        style="text-transform: uppercase; font-family: monospace;">
+                                </div>
+                                <div class="form-group">
+                                    <label>Engine Number (16 chars)</label>
+                                    <input type="text" name="vehicle_engine_number" maxlength="16"
+                                        placeholder="{{ report.vehicle.display_engine_number }}"
+                                        style="text-transform: uppercase; font-family: monospace;">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-primary">Update Verified Vehicle Information</button>
+                        </form>
+
+                        {% if vehicle_history %}
+                        <details class="audit-accordion">
+                            <summary>
+                                <span>Vehicle Audit History</span>
+                                <span class="audit-count-pill">{{ vehicle_history|length }}</span>
+                            </summary>
+                            <div class="audit-table-wrap">
+                                <table class="audit-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Field</th>
+                                            <th>Old Value</th>
+                                            <th>New Value</th>
+                                            <th>Updated By</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for vh in vehicle_history %}
+                                        <tr>
+                                            <td style="font-weight: 600;">{{ vh.field_name }}</td>
+                                            <td style="font-family: monospace;">{{ vh.display_old_value }}</td>
+                                            <td style="font-family: monospace;">{{ vh.display_new_value }}</td>
+                                            <td>{% if vh.updated_by %}{{ vh.updated_by.username }}{% else %}System{% endif %}</td>
+                                            <td style="white-space: nowrap;">{{ vh.updated_at|date:"M d, Y H:i" }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </details>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+                <!-- RIGHT COLUMN: Location Map & Police Station Allocation -->
+                <div class="right-extra">
+
+                    <div class="card">
+                        <div class="card-title">📍 Exact Theft Location</div>
+
+                        <div class="info-grid">
+                            <div class="info-item full-width">
+                                <span class="info-label">Address / Landmark</span>
+                                <span class="info-value">{{ report.theft_location }}</span>
+                            </div>
+                            {% if report.latitude and report.longitude %}
+                            <div class="info-item">
+                                <span class="info-label">Latitude</span>
+                                <span class="info-value" id="lat-val">{{ report.latitude }}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Longitude</span>
+                                <span class="info-value" id="lng-val">{{ report.longitude }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        {% if report.latitude and report.longitude %}
+                        <div id="locationMap"></div>
+
+                        <div class="map-btn-container">
+                            <a href="https://www.google.com/maps?q={{ report.latitude }},{{ report.longitude }}"
+                                target="_blank" class="btn-google-maps">
+                                🗺️ Open in Google Maps
+                            </a>
+                        </div>
+                        {% else %}
+                        <div
+                            style="margin-top: 14px; padding: 12px 14px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; color: #92400e; font-size: 14.5px;">
+                            ⚠️ Exact GPS location coordinates are not available for this report.
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">🏛️ Police Station Allocation &amp; Remarks</div>
+
+                        <div class="info-grid">
+                            <div class="info-item full-width">
+                                <span class="info-label">Assigned Police Station</span>
+                                <div style="margin-top: 5px;">
+                                    {% if report.assigned_police_station %}
+                                    <span class="assigned-tag">✔️ {{ report.assigned_police_station.name }} ({{ report.assigned_police_station.district }})</span>
+                                    {% if report.assigned_officer %}<div
+                                        style="font-size: 13px; color: #64748b; font-family: monospace; margin-top: 4px;">
+                                        Station Account: {{ report.assigned_officer.username }}</div>{% endif %}
+                                    {% elif report.assigned_officer %}
+                                    <span class="assigned-tag">✔️ {{ report.assigned_officer.username }}</span>
+                                    {% else %}
+                                    <span class="unassigned-tag">⚠️ Not Allocated</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="info-item full-width">
+                                <span class="info-label">Police Station Remarks</span>
+                                {% if report.officer_remarks %}
+                                <div class="remarks-box">{{ report.officer_remarks }}</div>
+                                {% else %}
+                                <div class="remarks-box" style="color: #9ca3af; border-left-color: #e2e8f0;">No station
+                                    remarks provided yet</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="assignment-form">
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="assign_officer">
+                                <div class="form-grid-2">
+                                    <div class="form-group">
+                                        <label>Police Station</label>
+                                        <select name="assigned_police_station">
+                                            <option value="">-- Keep / Use Account's Station --</option>
+                                            {% for ps in police_stations %}
+                                            <option value="{{ ps.id }}" {% if report.assigned_police_station and report.assigned_police_station.id == ps.id %}selected{% endif %}>
+                                                {{ ps.name }} ({{ ps.district }}, {{ ps.state }})
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Police Station Account</label>
+                                        <select name="assigned_officer" required>
+                                            <option value="">-- Select Account --</option>
+                                            {% for officer in officers %}
+                                            <option value="{{ officer.id }}" {% if report.assigned_officer and report.assigned_officer.id == officer.id %}selected{% endif %}>
+                                                {{ officer.username }}{% if officer.profile.police_station %} ({{ officer.profile.police_station.name }}){% endif %}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="form-group full-span">
+                                        <label>Allocation / Reallocation Reason</label>
+                                        <input type="text" name="reassignment_reason"
+                                            placeholder="Enter reason for manual allocation or reallocation...">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn-primary">{% if report.assigned_officer %}Reallocate Police Station{% else %}Allocate Police Station{% endif %}</button>
+                            </form>
+                        </div>
+
+                        <div style="margin-top: 14px;">
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <span class="info-label">Detected State / District</span>
+                                    <span class="info-value">{{ report.detected_state|default:"-" }} / {{ report.detected_district|default:"-" }}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Detected Police Station</span>
+                                    <span class="info-value">
+                                        {{ report.detected_police_station|default:"Not auto-detected" }}
+                                        {% if report.police_station_pending_confirmation %}
+                                        <span
+                                            style="display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 10px; background: #fef3c7; color: #92400e; font-size: 12px; font-weight: 700;">Pending
+                                            Station Confirmation</span>
+                                        {% endif %}
+                                    </span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Assignment Status</span>
+                                    <span class="info-value">{{ report.assignment_status }}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Assigned Date &amp; Time</span>
+                                    <span class="info-value">{% if report.assigned_at %}{{ report.assigned_at|date:"M d, Y h:i A" }}{% else %}-{% endif %}</span>
+                                </div>
+                            </div>
+
+                            {% if assignment_history %}
+                            <details class="audit-accordion">
+                                <summary>
+                                    <span>Assignment History</span>
+                                    <span class="audit-count-pill">{{ assignment_history|length }}</span>
+                                </summary>
+                                <div class="audit-table-wrap">
+                                    <table class="audit-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Type</th>
+                                                <th>Previous</th>
+                                                <th>Assigned</th>
+                                                <th>Station</th>
+                                                <th>By</th>
+                                                <th>Reason</th>
+                                                <th>Date</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for h in assignment_history %}
+                                            <tr>
+                                                <td style="font-weight: 600;">{{ h.assignment_type }}</td>
+                                                <td>{% if h.previous_officer %}{{ h.previous_officer.username }}{% else %}-{% endif %}</td>
+                                                <td>{% if h.assigned_officer %}{{ h.assigned_officer.username }}{% else %}Unassigned{% endif %}</td>
+                                                <td>{{ h.police_station_name|default:"-" }}</td>
+                                                <td>{% if h.assigned_by %}{{ h.assigned_by.username }}{% else %}System (Auto){% endif %}</td>
+                                                <td>{{ h.reason|default:"-" }}</td>
+                                                <td style="white-space: nowrap;">{{ h.assigned_at|date:"M d, Y H:i" }}</td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </details>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Zoom Modal -->
+    {% include "vehicles/_vehicle_image_zoom_modal.html" %}
+
+    <!-- Leaflet & MapLibre JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"></script>
+    <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var latStr = "{{ report.latitude|default:'' }}";
+            var lngStr = "{{ report.longitude|default:'' }}";
+            var locAddr = "{{ report.theft_location|escapejs }}";
+
+            if (latStr && lngStr) {
+                var latitude = parseFloat(latStr);
+                var longitude = parseFloat(lngStr);
+
+                var locationMap = L.map("locationMap").setView([latitude, longitude], 17);
+
+                L.maplibreGL({
+                    style: "https://tiles.openfreemap.org/styles/liberty"
+                }).addTo(locationMap);
+
+                var locationMarker = L.marker([latitude, longitude]).addTo(locationMap);
+
+                locationMarker.bindPopup(
+                    "<b>Reported Theft Location</b><br>" +
+                    "Address: " + locAddr + "<br>" +
+                    "Latitude: " + latitude.toFixed(7) + "<br>" +
+                    "Longitude: " + longitude.toFixed(7)
+                ).openPopup();
+
+                setTimeout(function () {
+                    locationMap.invalidateSize();
+                }, 200);
+                window.addEventListener("resize", function () {
+                    locationMap.invalidateSize();
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

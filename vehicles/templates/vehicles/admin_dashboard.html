@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f0f2f5;
+            color: #1f2937;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* =========================
+           SIDEBAR
+        ========================= */
+
+        .sidebar {
+            width: 260px;
+            min-height: 100vh;
+            background: #111827;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 100;
+        }
+
+        .sidebar-logo {
+            padding: 28px 24px 20px;
+            border-bottom: 1px solid #1f2937;
+        }
+
+        .sidebar-logo h2 {
+            font-size: 22px;
+            font-weight: 800;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-logo p {
+            color: #6b7280;
+            font-size: 13.5px;
+            margin-top: 4px;
+            padding-left: 34px;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 20px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .nav-label {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #4b5563;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 10px 10px 6px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15.5px;
+            color: #9ca3af;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item:hover {
+            background: #1f2937;
+            color: white;
+        }
+
+        .nav-item.active {
+            background: #1d4ed8;
+            color: white;
+        }
+
+        .nav-item .icon {
+            font-size: 19px;
+            width: 22px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            padding: 16px 14px;
+            border-top: 1px solid #1f2937;
+        }
+
+        .logout-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15.5px;
+            color: #f87171;
+            transition: all 0.2s ease;
+        }
+
+        .logout-link:hover {
+            background: #450a0a;
+            color: #fca5a5;
+        }
+
+        /* =========================
+           MAIN CONTENT
+        ========================= */
+
+        .main {
+            margin-left: 260px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background: white;
+            padding: 18px 35px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #e5e7eb;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .topbar h1 {
+            font-size: 26px;
+            font-weight: 800;
+            color: #111827;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .welcome-badge {
+            background: #f3f4f6;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 15.5px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .content {
+            padding: 30px 35px;
+        }
+
+        /* =========================
+           STAT CARDS
+        ========================= */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 14px;
+            padding: 22px 20px;
+            border: 1px solid #f3f4f6;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+        }
+
+        .stat-icon {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 800;
+            color: #1d4ed8;
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+
+        .stat-label {
+            font-size: 14.5px;
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        /* =========================
+           MESSAGES SECTION
+        ========================= */
+
+        .section-card {
+            background: white;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.04);
+            overflow: hidden;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 25px;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .section-header h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 3px;
+        }
+
+        .section-header p {
+            font-size: 14.5px;
+            color: #9ca3af;
+        }
+
+        .message-count {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 14.5px;
+            font-weight: 600;
+        }
+
+        .message-count strong {
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        /* =========================
+           MESSAGE TABLE
+        ========================= */
+
+        .messages-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .messages-table {
+            width: 100%;
+            min-width: 900px;
+            border-collapse: collapse;
+        }
+
+        .messages-table th {
+            background: #f8fafc;
+            color: #374151;
+            font-size: 13.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 700;
+            text-align: left;
+            padding: 13px 20px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .messages-table td {
+            padding: 15px 20px;
+            font-size: 14.5px;
+            color: #4b5563;
+            border-bottom: 1px solid #f3f4f6;
+            vertical-align: middle;
+        }
+
+        .messages-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .messages-table tr.unread {
+            background: #f0f7ff;
+        }
+
+        .messages-table tr.unread td:first-child {
+            border-left: 4px solid #1d4ed8;
+        }
+
+        .sender-name {
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .sender-email {
+            color: #6b7280;
+            word-break: break-word;
+        }
+
+        .message-subject {
+            color: #1d4ed8;
+            font-weight: 600;
+        }
+
+        .message-content {
+            color: #4b5563;
+            line-height: 1.5;
+            max-width: 280px;
+        }
+
+        .message-date {
+            color: #6b7280;
+            font-size: 13.5px;
+            white-space: nowrap;
+        }
+
+        .message-date small {
+            color: #9ca3af;
+        }
+
+        /* =========================
+           BADGES & BUTTONS
+        ========================= */
+
+        .new-badge {
+            display: inline-block;
+            margin-left: 5px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: #dc2626;
+            color: white;
+            font-size: 10.5px;
+            font-weight: 700;
+        }
+
+        .replied-badge {
+            display: inline-block;
+            background: #dcfce7;
+            color: #15803d;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+
+        .reply-btn {
+            border: none;
+            background: #1d4ed8;
+            color: white;
+            padding: 7px 14px;
+            border-radius: 7px;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .reply-btn:hover {
+            background: #1e40af;
+            transform: translateY(-1px);
+        }
+
+        /* =========================
+           NO MESSAGES
+        ========================= */
+
+        .no-messages {
+            text-align: center;
+            padding: 50px 20px;
+        }
+
+        .no-message-icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+            color: #d1d5db;
+        }
+
+        .no-messages h3 {
+            color: #374151;
+            margin: 0 0 6px 0;
+        }
+
+        .no-messages p {
+            color: #9ca3af;
+            font-size: 14.5px;
+        }
+
+        /* =========================
+           REPLY MODAL
+        ========================= */
+
+        .reply-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.60);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .reply-box {
+            width: 100%;
+            max-width: 550px;
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.30);
+            animation: popupAnimation 0.2s ease;
+        }
+
+        @keyframes popupAnimation {
+            from { opacity: 0; transform: translateY(-15px) scale(0.98); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .reply-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .reply-header h2 {
+            color: #111827;
+            font-size: 22px;
+            margin: 0 0 4px 0;
+        }
+
+        .reply-header p {
+            color: #6b7280;
+            font-size: 14.5px;
+            margin: 0;
+        }
+
+        .close-btn {
+            border: none;
+            background: #f3f4f6;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            color: #374151;
+            line-height: 32px;
+            padding: 0;
+        }
+
+        .close-btn:hover { background: #e5e7eb; }
+
+        .reply-subject {
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            color: #374151;
+            font-size: 14.5px;
+        }
+
+        .reply-box label {
+            display: block;
+            color: #374151;
+            font-size: 14.5px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .reply-box textarea {
+            width: 100%;
+            height: 150px;
+            resize: vertical;
+            padding: 13px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            font-size: 14.5px;
+            outline: none;
+        }
+
+        .reply-box textarea:focus {
+            border-color: #1d4ed8;
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.10);
+        }
+
+        .reply-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .cancel-btn {
+            border: 1px solid #d1d5db;
+            background: white;
+            color: #374151;
+            padding: 10px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 15.5px;
+        }
+
+        .cancel-btn:hover { background: #f8fafc; }
+
+        .send-reply-btn {
+            border: none;
+            background: #1d4ed8;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 7px;
+            font-weight: 600;
+            font-size: 15.5px;
+            cursor: pointer;
+        }
+
+        .send-reply-btn:hover { background: #1e40af; }
+
+    </style>
+    {% include "vehicles/_theme_assets.html" %}
+</head>
+<body>
+
+    <!-- =========================
+         SIDEBAR
+    ========================= -->
+
+    <div class="sidebar">
+
+        <div class="sidebar-logo">
+            <h2>🛡️ Admin Portal</h2>
+            <p>Stolen Vehicle System</p>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <div class="nav-label">Overview</div>
+            <a href="{% url 'admin_dashboard' %}" class="nav-item active">
+                <span class="icon">📊</span> Dashboard
+            </a>
+
+            <div class="nav-label" style="margin-top: 8px;">Reports</div>
+            <a href="{% url 'admin_reports' %}" class="nav-item">
+                <span class="icon">📋</span> View All Reports
+            </a>
+
+            <div class="nav-label" style="margin-top: 8px;">Police Stations &amp; Accounts</div>
+            <a href="{% url 'admin_police_stations' %}" class="nav-item">
+                <span class="icon">🏛️</span> Police Stations
+            </a>
+            <a href="{% url 'add_officer' %}" class="nav-item">
+                <span class="icon">➕</span> Add Station Account
+            </a>
+            <a href="{% url 'manage_officers' %}" class="nav-item">
+                <span class="icon">👮</span> Police Station Management
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            {% include "vehicles/_theme_toggle_btn.html" %}
+            <a href="{% url 'logout' %}" class="logout-link">
+                <span class="icon">🚪</span> Logout
+            </a>
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         MAIN CONTENT
+    ========================= -->
+
+    <div class="main">
+
+        <div class="topbar">
+            <h1>Dashboard</h1>
+            <div class="topbar-right">
+                <div class="welcome-badge">👋 Welcome, {{ user.username }}</div>
+            </div>
+        </div>
+
+        <div class="content">
+
+            <!-- =========================
+                 STATS GRID
+            ========================= -->
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-value">{{ total_users }}</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">🏛️</div>
+                    <div class="stat-value">{{ total_officers }}</div>
+                    <div class="stat-label">Police Station Accounts</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">📋</div>
+                    <div class="stat-value">{{ total_reports }}</div>
+                    <div class="stat-label">Total Reports</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">⏳</div>
+                    <div class="stat-value">{{ pending_reports }}</div>
+                    <div class="stat-label">Pending Reports</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-value">{{ verified_reports }}</div>
+                    <div class="stat-label">Verified Reports</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">🚗</div>
+                    <div class="stat-value">{{ recovered_reports }}</div>
+                    <div class="stat-label">Recovered Vehicles</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">📄</div>
+                    <div class="stat-value">{{ confirmed_fir_count }}</div>
+                    <div class="stat-label">Official FIRs</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">⚠️</div>
+                    <div class="stat-value {% if unassigned_count > 0 %}svp-stat-danger{% else %}svp-stat-ok{% endif %}">{{ unassigned_count }}</div>
+                    <div class="stat-label">Unassigned Queue</div>
+                </div>
+
+            </div>
+
+
+            <!-- =========================
+                 ADMIN NOTIFICATIONS
+            ========================= -->
+            {% if admin_notifications %}
+            <div class="section-card" style="margin-bottom: 30px;">
+                <div class="section-header">
+                    <div>
+                        <h2>Allocation Alerts &amp; Notifications ({{ unread_admin_notifications }} unread)</h2>
+                        <p>Automatic alerts when a report requires manual Police Station allocation</p>
+                    </div>
+                    <a href="{% url 'mark_notifications_read' %}" style="text-decoration: none; background: #0f172a; color: white; padding: 9px 16px; border-radius: 8px; font-size: 14px; font-weight: 600;">
+                        Mark All Read
+                    </a>
+                </div>
+                <div style="padding: 16px 24px; display: flex; flex-direction: column; gap: 10px;">
+                    {% for n in admin_notifications %}
+                    <div class="svp-notif-item {% if not n.is_read %}unread{% endif %}">
+                        <span style="font-size: 15px;">{{ n.message }}</span>
+                        <small style="color: #6b7280; font-size: 13px;">{{ n.created_at|date:"M d, Y h:i A" }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+
+            <!-- =========================
+                 UNASSIGNED REPORTS QUEUE
+            ========================= -->
+            <div class="section-card" style="margin-bottom: 30px;">
+                <div class="section-header">
+                    <div>
+                        <h2>Unassigned Reports Queue ({{ unassigned_count }})</h2>
+                        <p>Reports awaiting Police Station allocation (missing station boundary or no active Police Station account)</p>
+                    </div>
+                    <a href="{% url 'admin_reports' %}?assignment=unassigned" style="text-decoration: none; background: #dc2626; color: white; padding: 9px 16px; border-radius: 8px; font-size: 14.5px; font-weight: 600;">
+                        View Unassigned Queue →
+                    </a>
+                </div>
+                <div class="messages-table-wrapper">
+                    <table class="messages-table">
+                        <thead>
+                            <tr>
+                                <th>Report Ref</th>
+                                <th>Registration</th>
+                                <th>District</th>
+                                <th>Police Station</th>
+                                <th>Assignment Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in unassigned_reports %}
+                            <tr>
+                                <td style="font-family: monospace; font-weight: 600;">{{ r.report_reference_number|default:"Pending" }}</td>
+                                <td class="sender-name">{{ r.vehicle.registration_number }}</td>
+                                <td>{{ r.district|default:r.detected_district|default:"Unidentified" }}</td>
+                                <td>{{ r.police_station|default:r.detected_police_station|default:"Unidentified" }}</td>
+                                <td><span style="background: #fee2e2; color: #991b1b; padding: 4px 10px; border-radius: 12px; font-size: 13px; font-weight: 700;">{{ r.assignment_status }}</span></td>
+                                <td><a href="{% url 'admin_report_detail' r.id %}" style="color: #1d4ed8; font-weight: 600; text-decoration: none;">Assign Manually →</a></td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" style="text-align: center; padding: 22px; color: #166534; font-weight: 600;">✓ All submitted reports are allocated to police stations.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+
+            <!-- =========================
+                 RECENT REPORTS & FIR STATUS
+            ========================= -->
+
+            <div class="section-card" style="margin-bottom: 30px;">
+                <div class="section-header">
+                    <div>
+                        <h2>Police Station Allocation &amp; Recent Reports</h2>
+                        <p>Monitor assigned police stations, station accounts, allocation dates, and official FIR numbers</p>
+                    </div>
+                    <a href="{% url 'admin_reports' %}" style="text-decoration: none; background: #1d4ed8; color: white; padding: 9px 16px; border-radius: 8px; font-size: 15px; font-weight: 600;">
+                        View All Reports →
+                    </a>
+                </div>
+                <div class="messages-table-wrapper">
+                    <table class="messages-table">
+                        <thead>
+                            <tr>
+                                <th>Report Ref</th>
+                                <th>Registration</th>
+                                <th>District / Station</th>
+                                <th>Assigned Police Station</th>
+                                <th>Allocated Date</th>
+                                <th>Status</th>
+                                <th>Official FIR No.</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in recent_reports %}
+                            <tr>
+                                <td style="font-family: monospace; font-weight: 600;">{{ r.report_reference_number|default:"Pending" }}</td>
+                                <td class="sender-name">{{ r.vehicle.registration_number }}</td>
+                                <td>
+                                    <div>{{ r.district|default:r.detected_district|default:"-" }}</div>
+                                    <small style="color: #6b7280;">{{ r.police_station|default:r.detected_police_station|default:"-" }}</small>
+                                </td>
+                                <td>
+                                    {% if r.assigned_officer %}
+                                        {{ r.assigned_officer.username }}
+                                        <div><small style="color: #6b7280;">{{ r.assignment_status }}</small></div>
+                                    {% else %}
+                                        <span style="color: #991b1b; font-weight: 600;">{{ r.assignment_status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td style="white-space: nowrap;">{% if r.assigned_at %}{{ r.assigned_at|date:"M d, Y H:i" }}{% else %}-{% endif %}</td>
+                                <td>{{ r.status }}</td>
+                                <td style="font-family: monospace;">
+                                    {% if r.is_official_fir_available %}
+                                        <span style="color: #166534; font-weight: 700;">{{ r.fir_number }}</span>
+                                    {% else %}
+                                        <span style="color: #6b7280; font-family: inherit;">Not Registered</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'admin_report_detail' r.id %}" style="color: #1d4ed8; font-weight: 600; text-decoration: none;">Manage / Reassign →</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="8" style="text-align: center; padding: 25px; color: #6b7280;">No reports submitted yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+
+            <!-- =========================
+                 RECENT ASSIGNMENT HISTORY
+            ========================= -->
+            <div class="section-card" style="margin-bottom: 30px;">
+                <div class="section-header">
+                    <div>
+                        <h2>Police Station Allocation Audit Log</h2>
+                        <p>Automatic allocations, manual allocations, and Police Station reallocations</p>
+                    </div>
+                </div>
+                <div class="messages-table-wrapper">
+                    <table class="messages-table">
+                        <thead>
+                            <tr>
+                                <th>Report Ref</th>
+                                <th>Type</th>
+                                <th>Police Station</th>
+                                <th>Previous Station Account</th>
+                                <th>Assigned Station Account</th>
+                                <th>By</th>
+                                <th>Reason</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for h in recent_assignments %}
+                            <tr>
+                                <td style="font-family: monospace;">{{ h.report.report_reference_number|default:h.report.id }}</td>
+                                <td><strong>{{ h.assignment_type }}</strong></td>
+                                <td>{{ h.police_station_name|default:"-" }}</td>
+                                <td>{% if h.previous_officer %}{{ h.previous_officer.username }}{% else %}-{% endif %}</td>
+                                <td>{% if h.assigned_officer %}{{ h.assigned_officer.username }}{% else %}<span style="color: #991b1b;">Unassigned</span>{% endif %}</td>
+                                <td>{% if h.assigned_by %}{{ h.assigned_by.username }}{% else %}System (Auto){% endif %}</td>
+                                <td>{{ h.reason|truncatechars:60 }}</td>
+                                <td style="white-space: nowrap;">{{ h.assigned_at|date:"M d, Y H:i" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="8" style="text-align: center; padding: 22px; color: #6b7280;">No assignment history recorded yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+
+            <!-- =========================
+                 CONTACT MESSAGES
+            ========================= -->
+
+            <div class="section-card">
+
+                <div class="section-header">
+                    <div>
+                        <h2>Contact Messages</h2>
+                        <p>Messages received from portal users</p>
+                    </div>
+                    <div class="message-count">
+                        <strong>{{ unread_messages }}</strong>
+                        <span>Unread</span>
+                    </div>
+                </div>
+
+                {% if recent_messages %}
+
+                <div class="messages-table-wrapper">
+                    <table class="messages-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Subject</th>
+                                <th>Message</th>
+                                <th>Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for message in recent_messages %}
+                            <tr {% if not message.is_read %}class="unread"{% endif %}>
+
+                                <td>
+                                    <div class="sender-name">
+                                        {{ message.name }}
+                                        {% if not message.is_read %}
+                                        <span class="new-badge">NEW</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="sender-email">{{ message.email }}</div>
+                                </td>
+
+                                <td>
+                                    <div class="message-subject">{{ message.subject }}</div>
+                                </td>
+
+                                <td>
+                                    <div class="message-content">{{ message.message|truncatechars:80 }}</div>
+                                </td>
+
+                                <td>
+                                    <div class="message-date">
+                                        {{ message.created_at|date:"d M Y" }}<br>
+                                        <small>{{ message.created_at|date:"h:i A" }}</small>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    {% if message.admin_reply %}
+                                        <span class="replied-badge">REPLIED</span>
+                                    {% else %}
+                                        <button type="button" class="reply-btn" onclick="openReplyBox('{{ message.id }}', '{{ message.name|escapejs }}', '{{ message.subject|escapejs }}')">
+                                            Reply
+                                        </button>
+                                    {% endif %}
+                                </td>
+
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% else %}
+
+                <div class="no-messages">
+                    <div class="no-message-icon">✉️</div>
+                    <h3>No Messages</h3>
+                    <p>No contact messages have been received yet.</p>
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- =========================
+         REPLY POPUP
+    ========================= -->
+
+    <div id="replyModal" class="reply-modal">
+        <div class="reply-box">
+
+            <div class="reply-header">
+                <div>
+                    <h2>Reply to User</h2>
+                    <p id="replyUser">User</p>
+                </div>
+                <button type="button" class="close-btn" onclick="closeReplyBox()">×</button>
+            </div>
+
+            <form id="replyForm" method="post">
+                {% csrf_token %}
+
+                <div class="reply-subject">
+                    <strong>Subject:</strong> <span id="replySubject"></span>
+                </div>
+
+                <label for="replyMessage">Your Reply</label>
+                <textarea id="replyMessage" name="reply" placeholder="Write your reply to the user..." required></textarea>
+
+                <div class="reply-actions">
+                    <button type="button" class="cancel-btn" onclick="closeReplyBox()">Cancel</button>
+                    <button type="submit" class="send-reply-btn">Send Reply</button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+
+    <!-- =========================
+         JAVASCRIPT
+    ========================= -->
+
+    <script>
+
+        function openReplyBox(messageId, userName, subject) {
+            const modal   = document.getElementById("replyModal");
+            const form    = document.getElementById("replyForm");
+            const user    = document.getElementById("replyUser");
+            const subEl   = document.getElementById("replySubject");
+            const textarea= document.getElementById("replyMessage");
+
+            user.textContent  = "Replying to: " + userName;
+            subEl.textContent = subject;
+            form.action       = "/reply-contact/" + messageId + "/";
+            textarea.value    = "";
+            modal.style.display = "flex";
+            setTimeout(function () { textarea.focus(); }, 100);
+        }
+
+        function closeReplyBox() {
+            document.getElementById("replyModal").style.display = "none";
+        }
+
+        window.addEventListener("click", function (event) {
+            const modal = document.getElementById("replyModal");
+            if (event.target === modal) { closeReplyBox(); }
+        });
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") { closeReplyBox(); }
+        });
+
+    </script>
+
+</body>
+</html>

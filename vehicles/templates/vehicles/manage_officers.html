@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Police Station Management - Admin</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f0f2f5;
+            color: #1f2937;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* ======= SIDEBAR ======= */
+        .sidebar {
+            width: 260px; min-height: 100vh; background: #111827;
+            display: flex; flex-direction: column;
+            position: fixed; top: 0; left: 0; bottom: 0; z-index: 100;
+        }
+        .sidebar-logo { padding: 28px 24px 20px; border-bottom: 1px solid #1f2937; }
+        .sidebar-logo h2 { font-size: 22px; font-weight: 800; color: white; display: flex; align-items: center; gap: 10px; }
+        .sidebar-logo p { color: #6b7280; font-size: 13.5px; margin-top: 4px; padding-left: 34px; }
+        .sidebar-nav { flex: 1; padding: 20px 14px; display: flex; flex-direction: column; gap: 6px; }
+        .nav-label { font-size: 11.5px; font-weight: 700; color: #4b5563; text-transform: uppercase; letter-spacing: 1px; padding: 10px 10px 6px; }
+        .nav-item {
+            display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+            border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 15.5px;
+            color: #9ca3af; transition: all 0.2s ease;
+        }
+        .nav-item:hover { background: #1f2937; color: white; }
+        .nav-item.active { background: #1d4ed8; color: white; }
+        .nav-item .icon { font-size: 19px; width: 22px; text-align: center; }
+        .sidebar-footer { padding: 16px 14px; border-top: 1px solid #1f2937; }
+        .logout-link {
+            display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+            border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 15.5px;
+            color: #f87171; transition: all 0.2s ease;
+        }
+        .logout-link:hover { background: #450a0a; color: #fca5a5; }
+
+        /* ======= MAIN ======= */
+        .main { margin-left: 260px; flex: 1; display: flex; flex-direction: column; }
+        .topbar {
+            background: white; padding: 18px 35px;
+            display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 1px solid #e5e7eb; position: sticky; top: 0; z-index: 50;
+        }
+        .topbar h1 { font-size: 26px; font-weight: 800; color: #111827; }
+        .content { padding: 30px 35px; }
+
+        /* ======= BUTTON ======= */
+        .btn-primary {
+            background: #4f46e5; color: white; border: none;
+            padding: 10px 20px; border-radius: 8px; font-weight: 600;
+            font-size: 15.5px; cursor: pointer; transition: all 0.2s ease;
+            text-decoration: none; display: inline-block;
+        }
+        .btn-primary:hover { background: #4338ca; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(79,70,229,0.3); }
+
+        /* ======= TABLE CARD ======= */
+        .card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.05); border: 1px solid #f3f4f6; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 15px 20px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+        th { background: #f8fafc; font-weight: 700; color: #4b5563; text-transform: uppercase; font-size: 14.5px; letter-spacing: 0.5px; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background-color: #f8fafc; }
+        .username { font-weight: 600; color: #111827; font-size: 16.5px; }
+        .reports-count {
+            display: inline-flex; align-items: center; justify-content: center;
+            background: #f1f5f9; color: #475569; font-weight: 700;
+            width: 30px; height: 30px; border-radius: 50%; font-size: 15.5px;
+        }
+        .status-badge { padding: 6px 12px; border-radius: 20px; font-size: 13.5px; font-weight: 700; display: inline-block; text-transform: uppercase; letter-spacing: 0.5px; }
+        .status-active { background: #dcfce7; color: #166534; }
+        .status-inactive { background: #fee2e2; color: #991b1b; }
+        .btn-action { border: none; padding: 8px 15px; border-radius: 6px; font-weight: 600; font-size: 14.5px; cursor: pointer; transition: all 0.2s ease; }
+        .btn-deactivate { background: #fef2f2; color: #ef4444; border: 1px solid #fca5a5; }
+        .btn-deactivate:hover { background: #fee2e2; }
+        .btn-activate { background: #f0fdf4; color: #10b981; border: 1px solid #86efac; }
+        .btn-activate:hover { background: #dcfce7; }
+        .empty-state { padding: 50px; text-align: center; color: #6b7280; }
+        .empty-state h3 { margin-bottom: 8px; color: #374151; }
+    </style>
+    {% include "vehicles/_theme_assets.html" %}
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <h2>🛡️ Admin Portal</h2>
+            <p>Stolen Vehicle System</p>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-label">Overview</div>
+            <a href="{% url 'admin_dashboard' %}" class="nav-item">
+                <span class="icon">📊</span> Dashboard
+            </a>
+            <div class="nav-label" style="margin-top:8px;">Reports</div>
+            <a href="{% url 'admin_reports' %}" class="nav-item">
+                <span class="icon">📋</span> View All Reports
+            </a>
+            <div class="nav-label" style="margin-top:8px;">Police Stations &amp; Accounts</div>
+            <a href="{% url 'admin_police_stations' %}" class="nav-item">
+                <span class="icon">🏛️</span> Police Stations
+            </a>
+            <a href="{% url 'add_officer' %}" class="nav-item">
+                <span class="icon">➕</span> Add Station Account
+            </a>
+            <a href="{% url 'manage_officers' %}" class="nav-item active">
+                <span class="icon">👮</span> Police Station Management
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            {% include "vehicles/_theme_toggle_btn.html" %}
+            <a href="{% url 'logout' %}" class="logout-link">
+                <span class="icon">🚪</span> Logout
+            </a>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="topbar">
+            <h1>Police Station Management</h1>
+            <a href="{% url 'add_officer' %}" class="btn-primary">+ Add Police Station Account</a>
+        </div>
+        <div class="content">
+            {% if messages %}
+                {% for msg in messages %}
+                    <div class="svp-alert {% if msg.tags == 'error' %}svp-alert-error{% else %}svp-alert-success{% endif %}">
+                        {{ msg }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+            <div class="card" style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Station Account Username</th>
+                            <th>Assigned Police Station &amp; Settings</th>
+                            <th>Active / Total Reports</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in officer_rows %}
+                        <tr>
+                            <td>
+                                <div class="username">{{ row.officer.username }}</div>
+                                {% if row.profile.is_supervisor %}
+                                    <span style="display: inline-block; margin-top: 4px; background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 700;">Supervisor</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form method="post" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="officer_id" value="{{ row.officer.id }}">
+                                    <select name="police_station" style="padding: 7px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14.5px; min-width: 220px;">
+                                        <option value="">-- Unassigned Station --</option>
+                                        {% for ps in police_stations %}
+                                            <option value="{{ ps.id }}" {% if row.profile.police_station and row.profile.police_station.id == ps.id %}selected{% endif %}>
+                                                {{ ps.name }} ({{ ps.district }})
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                    <label style="display: flex; align-items: center; gap: 5px; font-size: 13.5px; font-weight: 600;">
+                                        <input type="checkbox" name="is_available_for_assignment" {% if row.profile.is_available_for_assignment %}checked{% endif %}>
+                                        Available
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 5px; font-size: 13.5px; font-weight: 600;">
+                                        <input type="checkbox" name="is_supervisor" {% if row.profile.is_supervisor %}checked{% endif %}>
+                                        Supervisor
+                                    </label>
+                                    <button type="submit" class="btn-action btn-activate" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;">Save</button>
+                                </form>
+                            </td>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <div class="reports-count" title="Active reports">{{ row.active_workload }}</div>
+                                    <span style="color: #6b7280; font-size: 14px;">active / {{ row.total_reports }} total</span>
+                                </div>
+                            </td>
+                            <td>
+                                {% if row.officer.is_active %}
+                                    <span class="status-badge status-active">Active</span>
+                                {% else %}
+                                    <span class="status-badge status-inactive">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                                    <a href="{% url 'admin_edit_officer' row.officer.id %}" class="btn-action" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; text-decoration: none;">Edit / Reset Password</a>
+                                    <form method="post" action="{% url 'toggle_officer' row.officer.id %}" style="margin:0;">
+                                        {% csrf_token %}
+                                        {% if row.officer.is_active %}
+                                            <button type="submit" class="btn-action btn-deactivate">Deactivate</button>
+                                        {% else %}
+                                            <button type="submit" class="btn-action btn-activate">Activate</button>
+                                        {% endif %}
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5">
+                                <div class="empty-state">
+                                    <h3>No police station accounts found.</h3>
+                                    <p>Click "Add Police Station Account" to create one.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

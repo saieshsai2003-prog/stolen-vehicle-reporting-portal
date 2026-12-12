@@ -1,0 +1,2188 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Details - Officer</title>
+
+    <!-- Leaflet & MapLibre CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #f0f4fd 0%, #e0eafc 100%);
+            min-height: 100vh;
+            color: #172033;
+        }
+
+        .navbar {
+            height: 64px;
+            background: linear-gradient(90deg, #071a35 0%, #1e3a8a 50%, #2563eb 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.15);
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            color: white;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14.5px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .container {
+            width: 96%;
+            max-width: 1700px;
+            margin: 20px auto 34px;
+            padding: 0;
+        }
+
+        .page-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .page-title h1 {
+            font-size: 28px;
+            color: #0f172a;
+            line-height: 1.2;
+        }
+
+        .page-title p {
+            color: #475569;
+            font-size: 15.5px;
+            margin-top: 4px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-download-pdf {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #ffffff;
+            border: 1px solid #334155;
+            padding: 9px 18px;
+            border-radius: 8px;
+            font-size: 15.5px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.15);
+        }
+
+        .btn-download-pdf:hover {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(15, 23, 42, 0.25);
+            color: #ffffff;
+        }
+
+        .btn-download-pdf:active {
+            transform: translateY(0);
+        }
+
+        .btn-download-pdf.loading {
+            opacity: 0.75;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .btn-download-secondary {
+            width: 100%;
+            margin-bottom: 20px;
+            padding: 12px;
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            border: none;
+            justify-content: center;
+        }
+
+        .btn-download-secondary:hover {
+            background: linear-gradient(135deg, #172554 0%, #1d4ed8 100%);
+            color: #ffffff;
+        }
+
+        .btn-print-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: #ffffff;
+            color: #1e3a8a;
+            border: 1.5px solid #cbd5e1;
+            padding: 9px 18px;
+            border-radius: 8px;
+            font-size: 15.5px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-print-action:hover {
+            background: #f8fafc;
+            border-color: #94a3b8;
+            color: #0f172a;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .btn-print-action:active {
+            transform: translateY(0);
+        }
+
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 15.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-pending {
+            background: #fef08a;
+            color: #854d0e;
+        }
+
+        .status-under-verification {
+            background: #bfdbfe;
+            color: #1e40af;
+        }
+
+        .status-verified {
+            background: #fde047;
+            color: #a16207;
+        }
+
+        .status-recovery-requested {
+            background: #fca5a5;
+            color: #991b1b;
+        }
+
+        .status-recovered {
+            background: #bbf7d0;
+            color: #166534;
+        }
+
+        .status-rejected {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .status-default {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .layout-grid {
+            display: grid;
+            grid-template-columns: minmax(340px, 1.02fr) minmax(420px, 1.24fr) minmax(360px, 1.08fr);
+            gap: 18px;
+            align-items: start;
+        }
+
+        .column-left,
+        .column-middle,
+        .column-right {
+            min-width: 0;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 18px 20px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+            margin-bottom: 16px;
+        }
+
+        .card:last-child {
+            margin-bottom: 0;
+        }
+
+        .card-title {
+            font-size: 18.5px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #1e3a8a 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 14px;
+            padding-bottom: 9px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .image-container {
+            width: 100%;
+            height: 205px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .vehicle-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: none !important;
+            -webkit-filter: none !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        .no-image {
+            color: #94a3b8;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .document-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 10px 14px;
+            border-radius: 9px;
+            text-decoration: none;
+            color: #2563eb;
+            font-size: 14.5px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            margin-bottom: 12px;
+        }
+
+        .document-link:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .action-btn-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .action-btn-row .btn-download-secondary,
+        .action-btn-row .btn-print-action {
+            width: 100%;
+            margin-bottom: 0;
+            padding: 10px 12px;
+            font-size: 14.5px;
+        }
+
+        .ref-summary-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 11px 13px;
+            margin-bottom: 14px;
+            font-size: 14px;
+            line-height: 1.65;
+            display: grid;
+            gap: 4px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 11px;
+        }
+
+        .info-item {
+            background: #f8fafc;
+            padding: 10px 12px;
+            border-radius: 9px;
+            border: 1px solid #e2e8f0;
+            min-width: 0;
+        }
+
+        .info-item.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .info-label {
+            display: block;
+            font-size: 12.5px;
+            color: #64748b;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.45px;
+            margin-bottom: 3px;
+        }
+
+        .info-value {
+            font-size: 15.5px;
+            color: #0f172a;
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        .info-desc {
+            font-weight: 400;
+            line-height: 1.5;
+        }
+
+        #locationMap {
+            width: 100%;
+            height: 275px;
+            margin-top: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            overflow: hidden;
+            display: block;
+        }
+
+        .map-btn-container {
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .btn-google-maps {
+            display: inline-block;
+            background: #fff;
+            color: #172033;
+            border: 1px solid #cbd5e1;
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14.5px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .btn-google-maps:hover {
+            background: #f8fafc;
+            border-color: #94a3b8;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 0;
+            min-width: 0;
+        }
+
+        .form-group.full-span {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #1e293b;
+        }
+
+        input[type="text"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s ease;
+            background: white;
+            color: #0f172a;
+        }
+
+        input[type="text"]:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px #dbeafe;
+        }
+
+        .alert-msg {
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            font-size: 15.5px;
+            font-weight: 600;
+        }
+        .alert-success {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+        }
+        .alert-error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+        }
+        .fir-locked-box {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            padding: 9px 12px;
+            color: #166534;
+            font-weight: 700;
+            font-family: monospace;
+            font-size: 15px;
+        }
+        .fir-confirm-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 8px 10px;
+            border-radius: 8px;
+            margin-top: 6px;
+        }
+        .fir-confirm-row input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .fir-confirm-row label {
+            margin: 0;
+            font-size: 13.5px;
+            color: #1e3a8a;
+            cursor: pointer;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 74px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+            color: white;
+            border: none;
+            padding: 11px 16px;
+            border-radius: 8px;
+            font-size: 15.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .btn-submit:hover {
+            background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+            transform: translateY(-1px);
+        }
+
+        .audit-accordion {
+            margin-top: 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #f8fafc;
+            overflow: hidden;
+        }
+
+        .audit-accordion summary {
+            cursor: pointer;
+            padding: 10px 14px;
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #1e3a8a;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            user-select: none;
+            list-style: none;
+        }
+
+        .audit-accordion summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .audit-accordion[open] summary {
+            border-bottom: 1px solid #e2e8f0;
+            background: #eff6ff;
+        }
+
+        .audit-count-pill {
+            background: #dbeafe;
+            color: #1e40af;
+            border-radius: 999px;
+            padding: 2px 9px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .audit-table-wrap {
+            overflow-x: auto;
+            background: #ffffff;
+        }
+
+        .audit-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+
+        .audit-table th {
+            text-align: left;
+            padding: 8px 10px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .audit-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #0f172a;
+            vertical-align: top;
+        }
+
+        @media (max-width: 1319px) {
+            .layout-grid {
+                grid-template-columns: minmax(290px, 1fr) minmax(340px, 1.15fr) minmax(300px, 1fr);
+                gap: 14px;
+            }
+        }
+
+        @media (max-width: 1099px) {
+            .layout-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 16px;
+            }
+
+            .column-right {
+                grid-column: 1 / -1;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 16px;
+                align-items: start;
+            }
+
+            .column-right .card {
+                margin-bottom: 0;
+            }
+
+            .column-right .card-full-tablet {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .navbar {
+                padding: 0 16px;
+                height: auto;
+                min-height: 60px;
+                flex-wrap: wrap;
+                gap: 10px;
+                padding-top: 10px;
+                padding-bottom: 10px;
+            }
+
+            .container {
+                width: 94%;
+                margin: 16px auto 28px;
+            }
+
+            .layout-grid,
+            .column-right {
+                grid-template-columns: 1fr;
+            }
+
+            .column-right .card {
+                margin-bottom: 14px;
+            }
+
+            .info-grid,
+            .form-grid-2,
+            .action-btn-row {
+                grid-template-columns: 1fr;
+            }
+
+            .header-actions {
+                width: 100%;
+            }
+
+            .header-actions .btn-download-pdf,
+            .header-actions .btn-print-action {
+                flex: 1 1 140px;
+            }
+        }
+
+        /* =================================
+           PDF DOCUMENT STYLES (Print & Export)
+           ================================= */
+        #pdfReportWrapper {
+            display: none;
+        }
+
+        .pdf-document {
+            width: 790px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            color: #111827;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            padding: 32px 38px;
+            box-sizing: border-box;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+        }
+
+        .pdf-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            background-color: #ffffff;
+            color: #0f172a;
+            border-bottom: 2px solid #0f172a;
+            padding: 0 0 14px 0;
+            margin-bottom: 18px;
+        }
+
+        .pdf-header-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: -0.2px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .pdf-header-sub {
+            font-size: 11px;
+            color: #475569;
+            font-weight: 600;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+        }
+
+        .pdf-header-meta {
+            text-align: right;
+        }
+
+        .pdf-ref-tag {
+            display: inline-block;
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 5px;
+        }
+
+        .pdf-meta-date {
+            font-size: 11px;
+            color: #475569;
+        }
+
+        .pdf-status-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            padding: 10px 14px;
+            margin-bottom: 20px;
+        }
+
+        .pdf-status-banner .status-badge {
+            background: #ffffff !important;
+            color: #0f172a !important;
+            border: 1px solid #475569;
+            padding: 4px 10px;
+            font-size: 12px;
+        }
+
+        .pdf-status-banner-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pdf-section {
+            margin-bottom: 18px;
+            page-break-inside: avoid;
+        }
+
+        .pdf-section-heading {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #0f172a;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            border-bottom: 1.5px solid #334155;
+            padding-bottom: 5px;
+            margin-bottom: 11px;
+        }
+
+        .pdf-info-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .pdf-info-box {
+            flex: 1 1 calc(50% - 10px);
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            padding: 9px 13px;
+            box-sizing: border-box;
+        }
+
+        .pdf-info-box.full-width {
+            flex: 1 1 100%;
+        }
+
+        .pdf-info-box.third-width {
+            flex: 1 1 calc(33.333% - 10px);
+        }
+
+        .pdf-label {
+            display: block;
+            font-size: 10px;
+            font-weight: 700;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 3px;
+        }
+
+        .pdf-val {
+            font-size: 13px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .pdf-val.highlight {
+            font-size: 14.5px;
+            color: #0f172a;
+            font-weight: 700;
+        }
+
+        .pdf-location-highlight {
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-left: 3px solid #334155;
+            border-radius: 4px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+        }
+
+        .pdf-location-highlight .pdf-label {
+            color: #334155;
+        }
+
+        .pdf-location-highlight .pdf-val {
+            color: #0f172a;
+            font-size: 13.5px;
+        }
+
+        .pdf-img-preview {
+            max-height: 240px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #ffffff;
+            padding: 8px;
+            margin-top: 10px;
+            page-break-inside: avoid;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        .pdf-img-preview img {
+            max-height: 220px;
+            max-width: 100%;
+            object-fit: contain;
+            border-radius: 4px;
+            filter: none !important;
+            -webkit-filter: none !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        .pdf-sign-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: 32px;
+            padding-top: 14px;
+            border-top: 1px dashed #94a3b8;
+            page-break-inside: avoid;
+        }
+
+        .pdf-sign-col {
+            width: 220px;
+            text-align: center;
+        }
+
+        .pdf-sign-underline {
+            border-bottom: 1px solid #0f172a;
+            height: 35px;
+            margin-bottom: 6px;
+        }
+
+        .pdf-footer-caption {
+            text-align: center;
+            font-size: 10px;
+            color: #64748b;
+            margin-top: 22px;
+            padding-top: 10px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        /* =================================
+           FIR PRINT DOCUMENT STYLES (A4 FIR)
+           ================================= */
+        #firPrintWrapper {
+            display: none;
+        }
+
+        .fir-print-page {
+            width: 780px;
+            margin: 0 auto;
+            background: #ffffff;
+            color: #111827;
+            font-family: Arial, Helvetica, sans-serif;
+            border: 1.25px solid #1f2937;
+            padding: 20px 24px 16px 24px;
+            box-sizing: border-box;
+            font-size: 12.5px;
+            line-height: 1.45;
+        }
+
+        .fir-print-title {
+            text-align: center;
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            color: #000000;
+        }
+
+        .fir-print-sub {
+            text-align: center;
+            font-size: 11.5px;
+            color: #374151;
+            margin-top: 2px;
+        }
+
+        .fir-print-provisional {
+            text-align: center;
+            font-size: 10px;
+            font-style: italic;
+            font-weight: 700;
+            color: #b91c1c;
+            margin-top: 4px;
+        }
+
+        .fir-print-divider {
+            border: 0;
+            border-top: 1.25px solid #111827;
+            margin: 8px 0 12px 0;
+        }
+
+        .fir-print-subdivider {
+            border: 0;
+            border-top: 1px solid #6b7280;
+            margin: 10px 0;
+        }
+
+        .fir-row {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 9px;
+            align-items: baseline;
+        }
+
+        .fir-field {
+            display: flex;
+            align-items: baseline;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .fir-field-label {
+            white-space: nowrap;
+            color: #111827;
+            margin-right: 6px;
+        }
+
+        .fir-field-value {
+            flex: 1;
+            border-bottom: 1px solid #9ca3af;
+            font-weight: 700;
+            color: #000000;
+            padding: 0 4px 1px 4px;
+            min-height: 17px;
+            word-break: break-word;
+        }
+
+        .fir-indent {
+            padding-left: 18px;
+        }
+
+        .fir-box-label {
+            font-weight: 700;
+            color: #111827;
+            margin: 8px 0 5px 0;
+        }
+
+        .fir-ruled-box {
+            border: 1px solid #6b7280;
+            padding: 8px 10px;
+            min-height: 112px;
+            white-space: pre-wrap;
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 21px,
+                #d1d5db 21px,
+                #d1d5db 22px
+            );
+            line-height: 22px;
+            color: #000000;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .fir-sign-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 24px;
+            margin-bottom: 10px;
+            page-break-inside: avoid;
+        }
+
+        .fir-sign-col {
+            width: 42%;
+        }
+
+        .fir-sign-line {
+            border-top: 1px solid #111827;
+            padding-top: 4px;
+            font-size: 11px;
+            color: #111827;
+        }
+
+        .fir-sign-io {
+            font-size: 10.5px;
+            color: #374151;
+            margin-top: 2px;
+        }
+
+        .fir-footer {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            color: #6b7280;
+            margin-top: 8px;
+            padding-top: 4px;
+        }
+
+        /* PRINT STYLES */
+        @media print {
+            body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .navbar,
+            .container,
+            .page-title,
+            .layout-grid,
+            .back-btn {
+                display: none !important;
+            }
+
+            #pdfReportWrapper {
+                display: block !important;
+                position: static !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            #firPrintWrapper {
+                display: none !important;
+            }
+
+            body.printing-fir #pdfReportWrapper {
+                display: none !important;
+            }
+
+            body.printing-fir #firPrintWrapper {
+                display: block !important;
+                position: static !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .fir-print-page {
+                width: 100% !important;
+                margin: 0 !important;
+            }
+
+            .pdf-document {
+                border: none !important;
+                border-radius: 0 !important;
+                width: 100% !important;
+                padding: 0 !important;
+            }
+
+            #pdfReportWrapper img,
+            .pdf-img-preview,
+            .pdf-img-preview img {
+                filter: none !important;
+                -webkit-filter: none !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            @page {
+                size: A4 portrait;
+                margin: 12mm;
+            }
+        }
+    </style>
+    {% include "vehicles/_theme_assets.html" %}
+</head>
+
+<body>
+
+    <div class="navbar">
+        <div class="logo">Police Station Portal</div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <button type="button" class="svp-theme-toggle svp-inline-toggle" onclick="svpToggleTheme()" aria-label="Toggle Light and Dark Mode" title="Switch Light / Dark Mode">
+                <span class="svp-theme-icon" aria-hidden="true">🌙</span>
+                <span class="svp-theme-label">Dark Mode</span>
+            </button>
+            <a href="{% url 'officer_reports' %}" class="back-btn">← Back to Police Station Reports</a>
+        </div>
+    </div>
+
+    <div class="container">
+        {% if messages %}
+        {% for msg in messages %}
+            <div class="alert-msg {% if msg.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
+                {{ msg }}
+            </div>
+        {% endfor %}
+        {% endif %}
+
+        <div class="page-title">
+            <div>
+                <h1>Report Details</h1>
+                <p>
+                    Registration: <strong>{{ report.vehicle.registration_number }}</strong>
+                    &nbsp;|&nbsp; Report Ref: <strong style="font-family: monospace;">{{ report.report_reference_number|default:"Pending" }}</strong>
+                    {% if report.is_official_fir_available %}
+                    &nbsp;|&nbsp; Official FIR: <strong style="color: #166534; font-family: monospace;">{{ report.fir_number }}</strong>
+                    {% endif %}
+                </p>
+            </div>
+            <div class="header-actions">
+                <a href="{% url 'officer_report_pdf' report.id %}?download=1" class="btn-download-pdf"
+                    id="downloadPdfBtn" download>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span id="downloadBtnText">Download FIR PDF</span>
+                </a>
+                <button type="button" class="btn-print-action" onclick="printFirReport()"
+                    title="Print Official FIR Document" id="printFirBtn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                        <rect x="6" y="14" width="12" height="8"></rect>
+                    </svg>
+                    <span>Print Report</span>
+                </button>
+                <div class="status-badge 
+                    {% if report.status == 'Pending' %}status-pending
+                    {% elif report.status == 'Under Verification' %}status-under-verification
+                    {% elif report.status == 'Verified' %}status-verified
+                    {% elif report.status == 'Recovery Requested' %}status-recovery-requested
+                    {% elif report.status == 'Recovered' %}status-recovered
+                    {% elif report.status == 'Rejected' %}status-rejected
+                    {% else %}status-default{% endif %}
+                ">
+                    {{ report.status }}
+                </div>
+            </div>
+        </div>
+
+        <div class="layout-grid">
+
+            <!-- LEFT COLUMN – REPORT & FIR MANAGEMENT -->
+            <div class="column-left">
+
+                <div class="card">
+                    <h3 class="card-title">📷 Media &amp; Report Actions</h3>
+                    <div class="image-container">
+                        {% if report.vehicle_image %}
+                        <img src="{{ report.vehicle_image.url }}" class="vehicle-image clickable-image" alt="Vehicle Image" onclick="openModal()" title="Click to zoom">
+                        {% else %}
+                        <div class="no-image">No Image Provided</div>
+                        {% endif %}
+                    </div>
+
+                    {% if report.document %}
+                    <a href="{{ report.document.url }}" target="_blank" class="document-link">
+                        📄 View Uploaded Document
+                    </a>
+                    {% endif %}
+
+                    <div class="action-btn-row">
+                        <a href="{% url 'officer_report_pdf' report.id %}?download=1"
+                            class="btn-download-pdf btn-download-secondary" id="downloadPdfSecondaryBtn" download>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            <span id="downloadSecBtnText">Download FIR PDF</span>
+                        </a>
+
+                        <button type="button" class="btn-print-action" onclick="printReportDocument()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                                <rect x="6" y="14" width="12" height="8"></rect>
+                            </svg>
+                            <span>Print Official Dossier</span>
+                        </button>
+                    </div>
+
+                    <div class="ref-summary-box" style="margin-bottom: 0;">
+                        <div><strong>Report Ref (Auto-Generated):</strong> <span style="font-family: monospace;">{{ report.report_reference_number|default:"Pending" }}</span></div>
+                        <div><strong>Verification Ref (Auto-Generated):</strong> <span style="font-family: monospace;">{{ report.verification_reference_number|default:"Allocated upon verification" }}</span></div>
+                        <div><strong>Current Report Status:</strong> <span style="font-weight: 700; color: #1e3a8a;">{{ report.status }}</span></div>
+                        <div><strong>Official Police FIR Status:</strong>
+                            {% if report.is_official_fir_available %}
+                                <span style="color: #166534; font-weight: 700;">Confirmed ({{ report.fir_number }})</span>
+                            {% else %}
+                                <span style="color: #b45309; font-weight: 600;">Provisional Portal Record — Awaiting Official Police FIR Confirmation</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">📝 Verify &amp; Manage FIR</h3>
+
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="status">Current Status</label>
+                                <select name="status" id="status">
+                                    <option value="Pending">Pending</option>
+                                    <option value="Under Verification">Under Verification</option>
+                                    <option value="Verified">Verified</option>
+                                    <option value="Recovery Requested">Recovery Requested</option>
+                                    <option value="Recovered">Recovered</option>
+                                    <option value="Rejected">Rejected</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="occurrence_time">Occurrence Time</label>
+                                <input type="text" name="occurrence_time" id="occurrence_time" value="{{ report.occurrence_time }}" placeholder="e.g. 10:30 PM">
+                            </div>
+
+                            <div class="form-group full-span">
+                                <label for="fir_number">Official Police FIR Number</label>
+                                {% if report.is_fir_confirmed and report.fir_number %}
+                                    <div class="fir-locked-box">{{ report.fir_number }}</div>
+                                    <input type="hidden" name="fir_number" value="{{ report.fir_number }}">
+                                    <small style="display: block; margin-top: 5px; color: #166534; font-size: 13px;">
+                                        Registered on {{ report.fir_registered_at|date:"M d, Y h:i A" }} (Locked permanently)
+                                    </small>
+                                {% else %}
+                                    <input type="text" name="fir_number" id="fir_number"
+                                        value="{{ report.fir_number|default:'' }}"
+                                        placeholder="e.g. FIR/2026/00123"
+                                        style="text-transform: uppercase; font-family: monospace;">
+                                    <div class="fir-confirm-row">
+                                        <input type="checkbox" name="confirm_fir" id="confirm_fir">
+                                        <label for="confirm_fir">Confirm Official Police FIR Registration</label>
+                                    </div>
+                                    <small style="display: block; margin-top: 4px; color: #64748b; font-size: 13px;">
+                                        Only enter an FIR number officially registered by the police authority.
+                                    </small>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-group">
+                                <label for="district">District</label>
+                                <input type="text" name="district" id="district" value="{{ report.district }}" placeholder="Enter police district">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="police_station">Police Station</label>
+                                <input type="text" name="police_station" id="police_station" value="{{ report.police_station }}" placeholder="Enter police station name">
+                            </div>
+
+                            <div class="form-group full-span">
+                                <label for="acts_and_sections">Act(s) and Section(s)</label>
+                                <input type="text" name="acts_and_sections" id="acts_and_sections" value="{{ report.acts_and_sections }}" placeholder="e.g. BNS Section 303(2) / IPC Section 379">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="complainant_guardian_name">Informant Father's / Husband's Name</label>
+                                <input type="text" name="complainant_guardian_name" id="complainant_guardian_name" value="{{ report.complainant_guardian_name }}" placeholder="Father's / Husband's Name">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="accused_details">Known / Suspected / Unknown Accused</label>
+                                <input type="text" name="accused_details" id="accused_details" value="{{ report.accused_details }}" placeholder="Unknown">
+                            </div>
+
+                            <div class="form-group full-span">
+                                <label for="complainant_address">Informant Address</label>
+                                <textarea name="complainant_address" id="complainant_address" style="min-height: 58px;" placeholder="Informant residential address">{{ report.complainant_address }}</textarea>
+                            </div>
+
+                            <div class="form-group full-span">
+                                <label for="officer_remarks">Police Station Remarks</label>
+                                <textarea name="officer_remarks" id="officer_remarks" style="min-height: 68px;"
+                                    placeholder="Enter verification updates, notes, or findings here...">{{ report.officer_remarks }}</textarea>
+                            </div>
+
+                            <div class="form-group full-span">
+                                <label for="additional_fir_notes">Additional Information / Investigation Notes (Included in FIR PDF)</label>
+                                <textarea name="additional_fir_notes" id="additional_fir_notes" style="min-height: 68px;"
+                                    placeholder="Enter additional investigation details to include at the bottom of the FIR PDF...">{{ report.additional_fir_notes }}</textarea>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-submit">Save Changes &amp; Update FIR</button>
+                    </form>
+
+                    <script>
+                        document.getElementById("status").value = "{{ report.status|escapejs }}";
+                    </script>
+                </div>
+
+            </div>
+
+            <!-- MIDDLE COLUMN – INVESTIGATION & VEHICLE INFORMATION -->
+            <div class="column-middle">
+
+                <div class="card">
+                    <h3 class="card-title">🕵️ Case Investigation Assignment</h3>
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="update_investigation">
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="investigating_officer_name">Investigating Officer Name *</label>
+                                <input type="text" name="investigating_officer_name" id="investigating_officer_name"
+                                    value="{{ report.investigating_officer_name }}"
+                                    placeholder="e.g. SI Arun Kumar" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="investigating_officer_designation">Rank / Designation *</label>
+                                <input type="text" name="investigating_officer_designation" id="investigating_officer_designation"
+                                    value="{{ report.investigating_officer_designation }}"
+                                    placeholder="e.g. Sub Inspector" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="investigating_officer_badge">Identification Number (Optional)</label>
+                                <input type="text" name="investigating_officer_badge" id="investigating_officer_badge"
+                                    value="{{ report.investigating_officer_badge }}"
+                                    placeholder="e.g. PEN / Badge No.">
+                            </div>
+                            <div class="form-group">
+                                <label for="action_taken">Action Taken</label>
+                                <input type="text" name="action_taken" id="action_taken"
+                                    value="{{ report.action_taken }}"
+                                    placeholder="e.g. Case registered and CCTV check started">
+                            </div>
+                            <div class="form-group full-span">
+                                <label for="case_investigation_notes">Investigation Notes (Included in FIR PDF)</label>
+                                <textarea name="additional_fir_notes" id="case_investigation_notes" style="min-height: 76px;"
+                                    placeholder="Enter latest investigation notes to store in audit history and FIR PDF...">{{ report.additional_fir_notes }}</textarea>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-submit" style="background: #0f766e;">Save Case Investigation Assignment</button>
+                    </form>
+
+                    {% if investigation_history %}
+                    <details class="audit-accordion">
+                        <summary>
+                            <span>Investigation &amp; Notes Audit History</span>
+                            <span class="audit-count-pill">{{ investigation_history|length }}</span>
+                        </summary>
+                        <div class="audit-table-wrap">
+                            <table class="audit-table">
+                                <thead>
+                                    <tr>
+                                        <th>Investigating Officer</th>
+                                        <th>Action Taken</th>
+                                        <th>Previous Notes</th>
+                                        <th>Updated Notes</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for ih in investigation_history %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ ih.investigating_officer_name|default:"-" }}</strong>
+                                            {% if ih.investigating_officer_designation %}<br><small style="color: #64748b;">{{ ih.investigating_officer_designation }}</small>{% endif %}
+                                        </td>
+                                        <td>{{ ih.action_taken|default:"-" }}</td>
+                                        <td style="color: #64748b;">{{ ih.previous_investigation_notes|default:"-"|truncatechars:60 }}</td>
+                                        <td>{{ ih.investigation_notes|default:"-"|truncatechars:80 }}</td>
+                                        <td style="white-space: nowrap;">{{ ih.updated_at|date:"M d, Y H:i" }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </details>
+                    {% endif %}
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">🚗 Vehicle Information</h3>
+
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">Registration Number</span>
+                            <span class="info-value">{{ report.vehicle.registration_number }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Vehicle Type</span>
+                            <span class="info-value">{{ report.vehicle.vehicle_type }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Make &amp; Model</span>
+                            <span class="info-value">{{ report.vehicle.display_make_model }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Color &amp; Year</span>
+                            <span class="info-value">{{ report.vehicle.color }} ({{ report.vehicle.display_year }})</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Chassis Number</span>
+                            <span class="info-value" style="font-family: monospace;">{{ report.vehicle.display_chassis_number }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Engine Number</span>
+                            <span class="info-value" style="font-family: monospace;">{{ report.vehicle.display_engine_number }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">🛠️ Update / Verify Missing Vehicle Details</h3>
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="update_vehicle">
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label>Manufacturer / Make</label>
+                                <input type="text" name="vehicle_make" value="{{ report.vehicle.make }}" placeholder="Enter manufacturer">
+                            </div>
+                            <div class="form-group">
+                                <label>Model</label>
+                                <input type="text" name="vehicle_model" value="{{ report.vehicle.model }}" placeholder="Enter model">
+                            </div>
+                            <div class="form-group">
+                                <label>Vehicle Type</label>
+                                <select name="vehicle_type">
+                                    <option value="Car" {% if report.vehicle.vehicle_type == 'Car' %}selected{% endif %}>Car</option>
+                                    <option value="Bike" {% if report.vehicle.vehicle_type == 'Bike' %}selected{% endif %}>Bike</option>
+                                    <option value="Truck" {% if report.vehicle.vehicle_type == 'Truck' %}selected{% endif %}>Truck</option>
+                                    <option value="Bus" {% if report.vehicle.vehicle_type == 'Bus' %}selected{% endif %}>Bus</option>
+                                    <option value="Other" {% if report.vehicle.vehicle_type == 'Other' %}selected{% endif %}>Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Colour</label>
+                                <input type="text" name="vehicle_color" value="{{ report.vehicle.color }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Year of Manufacture</label>
+                                <input type="text" name="vehicle_year" value="{{ report.vehicle.year|default:'' }}" placeholder="e.g. 2022">
+                            </div>
+                            <div class="form-group">
+                                <label>Verification Note</label>
+                                <input type="text" name="vehicle_audit_note" placeholder="e.g. Verified against RTO / RC">
+                            </div>
+                            <div class="form-group">
+                                <label>Chassis Number (16 chars)</label>
+                                <input type="text" name="vehicle_chassis_number" maxlength="16" placeholder="{{ report.vehicle.display_chassis_number }}" style="text-transform: uppercase; font-family: monospace;">
+                            </div>
+                            <div class="form-group">
+                                <label>Engine Number (16 chars)</label>
+                                <input type="text" name="vehicle_engine_number" maxlength="16" placeholder="{{ report.vehicle.display_engine_number }}" style="text-transform: uppercase; font-family: monospace;">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-submit">Update Verified Vehicle Information</button>
+                    </form>
+
+                    {% if vehicle_history %}
+                    <details class="audit-accordion">
+                        <summary>
+                            <span>Vehicle Audit History</span>
+                            <span class="audit-count-pill">{{ vehicle_history|length }}</span>
+                        </summary>
+                        <div class="audit-table-wrap">
+                            <table class="audit-table">
+                                <thead>
+                                    <tr>
+                                        <th>Field</th>
+                                        <th>Old Value</th>
+                                        <th>New Value</th>
+                                        <th>Updated By</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for vh in vehicle_history %}
+                                    <tr>
+                                        <td style="font-weight: 600;">{{ vh.field_name }}</td>
+                                        <td style="font-family: monospace;">{{ vh.display_old_value }}</td>
+                                        <td style="font-family: monospace;">{{ vh.display_new_value }}</td>
+                                        <td>{% if vh.updated_by %}{{ vh.updated_by.username }}{% else %}System{% endif %}</td>
+                                        <td style="white-space: nowrap;">{{ vh.updated_at|date:"M d, Y H:i" }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </details>
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN – INCIDENT & LOCATION INFORMATION -->
+            <div class="column-right">
+
+                <div class="card">
+                    <h3 class="card-title">🚨 Incident &amp; Complainant Details</h3>
+
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">Reported By (Complainant)</span>
+                            <span class="info-value">{{ report.reported_by.get_full_name|default:report.reported_by.username }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Complainant Mobile Number</span>
+                            <span class="info-value" style="font-family: monospace;">{{ report.complainant_mobile|default:report.reported_by.profile.phone_number|default:"Not Specified" }}</span>
+                        </div>
+                        {% if report.vehicle.owner_id != report.reported_by_id or report.vehicle.owner.profile.phone_number and report.complainant_mobile and report.vehicle.owner.profile.phone_number != report.complainant_mobile %}
+                        <div class="info-item full-width">
+                            <span class="info-label">Vehicle Owner Contact</span>
+                            <span class="info-value" style="font-family: monospace;">{{ report.vehicle.owner.profile.phone_number|default:"Not Specified" }} ({{ report.vehicle.owner.get_full_name|default:report.vehicle.owner.username }})</span>
+                        </div>
+                        {% endif %}
+                        <div class="info-item full-width">
+                            <span class="info-label">Theft Date &amp; Time</span>
+                            <span class="info-value">{{ report.theft_date }}{% if report.occurrence_time %} | {{ report.occurrence_time }}{% endif %}</span>
+                        </div>
+                        <div class="info-item full-width">
+                            <span class="info-label">Theft Location</span>
+                            <span class="info-value">{{ report.theft_location }}</span>
+                        </div>
+                        <div class="info-item full-width">
+                            <span class="info-label">Incident Description</span>
+                            <span class="info-value info-desc">{{ report.description }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">📍 Exact Theft Location &amp; Map</h3>
+                    {% if report.latitude and report.longitude %}
+                    <div class="info-grid">
+                        <div class="info-item full-width">
+                            <span class="info-label">Address</span>
+                            <span class="info-value">{{ report.theft_location }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Latitude</span>
+                            <span class="info-value" id="lat-val">{{ report.latitude }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Longitude</span>
+                            <span class="info-value" id="lng-val">{{ report.longitude }}</span>
+                        </div>
+                    </div>
+
+                    <div id="locationMap"></div>
+
+                    <div class="map-btn-container">
+                        <a href="https://www.google.com/maps?q={{ report.latitude }},{{ report.longitude }}"
+                            target="_blank" class="btn-google-maps">
+                            🗺️ Open in Google Maps
+                        </a>
+                    </div>
+                    {% else %}
+                    <div class="info-grid">
+                        <div class="info-item full-width">
+                            <span class="info-label">Address</span>
+                            <span class="info-value">{{ report.theft_location }}</span>
+                        </div>
+                    </div>
+                    <div
+                        style="margin-top: 12px; padding: 12px 14px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; color: #92400e; font-size: 14.5px;">
+                        Exact GPS location is not available for this report.
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="card card-full-tablet">
+                    <h3 class="card-title">🏛️ Auto-Detected Jurisdiction &amp; Assignment History</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">Detected State / District</span>
+                            <span class="info-value">{{ report.detected_state|default:"-" }} / {{ report.detected_district|default:"-" }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Detected Police Station</span>
+                            <span class="info-value">
+                                {{ report.detected_police_station|default:"Not auto-detected" }}
+                                {% if report.police_station_pending_confirmation %}
+                                    <span style="display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 10px; background: #fef3c7; color: #92400e; font-size: 12px; font-weight: 700;">Pending Station Confirmation</span>
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Allocation Status</span>
+                            <span class="info-value">{{ report.assignment_status }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Allocated Date &amp; Time</span>
+                            <span class="info-value">{% if report.assigned_at %}{{ report.assigned_at|date:"M d, Y h:i A" }}{% else %}-{% endif %}</span>
+                        </div>
+                    </div>
+
+                    {% if assignment_history %}
+                    <details class="audit-accordion">
+                        <summary>
+                            <span>Assignment History</span>
+                            <span class="audit-count-pill">{{ assignment_history|length }}</span>
+                        </summary>
+                        <div class="audit-table-wrap">
+                            <table class="audit-table">
+                                <thead>
+                                    <tr>
+                                        <th>Type</th>
+                                        <th>Station Account</th>
+                                        <th>Station</th>
+                                        <th>Reason</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for h in assignment_history %}
+                                    <tr>
+                                        <td style="font-weight: 600;">{{ h.assignment_type }}</td>
+                                        <td>{% if h.assigned_officer %}{{ h.assigned_officer.username }}{% else %}Unassigned{% endif %}</td>
+                                        <td>{{ h.police_station_name|default:"-" }}</td>
+                                        <td>{{ h.reason|default:"-" }}</td>
+                                        <td style="white-space: nowrap;">{{ h.assigned_at|date:"M d, Y H:i" }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </details>
+                    {% endif %}
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Dedicated PDF Report Template (Rendered to PDF / Printed without Live Map) -->
+    <div id="pdfReportWrapper">
+        <div id="pdfReportContent" class="pdf-document">
+
+            <!-- Official Header -->
+            <div class="pdf-header">
+                <div class="pdf-header-left">
+                    <div class="pdf-header-title">Stolen Vehicle Incident Report</div>
+                    <div class="pdf-header-sub">Official Law Enforcement & Verification Dossier</div>
+                </div>
+                <div class="pdf-header-meta">
+                    <div class="pdf-ref-tag">Report #{{ report.id }}</div>
+                    <div class="pdf-meta-date">Generated: <span id="pdf-generated-date">{{ report.created_at|date:"M d, Y, h:i A" }}</span></div>
+                </div>
+            </div>
+
+            <!-- Status Banner -->
+            <div class="pdf-status-banner">
+                <div class="pdf-status-banner-left">
+                    <span class="pdf-label" style="margin: 0;">Investigation Status:</span>
+                    <span class="status-badge pdf-status-sync 
+                        {% if report.status == 'Pending' %}status-pending
+                        {% elif report.status == 'Under Verification' %}status-under-verification
+                        {% elif report.status == 'Verified' %}status-verified
+                        {% elif report.status == 'Recovery Requested' %}status-recovery-requested
+                        {% elif report.status == 'Recovered' %}status-recovered
+                        {% elif report.status == 'Rejected' %}status-rejected
+                        {% else %}status-default{% endif %}
+                    ">
+                        {{ report.status }}
+                    </span>
+                </div>
+                <div>
+                    <span class="pdf-label" style="display: inline-block; margin-right: 5px;">Registration:</span>
+                    <strong style="font-size: 15.5px; color: #0f172a;">{{ report.vehicle.registration_number }}</strong>
+                </div>
+            </div>
+
+            <!-- Vehicle Information Section -->
+            <div class="pdf-section">
+                <div class="pdf-section-heading">🚗 Vehicle Information</div>
+                <div class="pdf-info-row">
+                    <div class="pdf-info-box third-width">
+                        <span class="pdf-label">Registration Number</span>
+                        <span class="pdf-val highlight">{{ report.vehicle.registration_number }}</span>
+                    </div>
+                    <div class="pdf-info-box third-width">
+                        <span class="pdf-label">Vehicle Type</span>
+                        <span class="pdf-val">{{ report.vehicle.vehicle_type }}</span>
+                    </div>
+                    <div class="pdf-info-box third-width">
+                        <span class="pdf-label">Make & Model</span>
+                        <span class="pdf-val">{{ report.vehicle.display_make_model }}</span>
+                    </div>
+                </div>
+                <div class="pdf-info-row">
+                    <div class="pdf-info-box third-width">
+                        <span class="pdf-label">Color & Year</span>
+                        <span class="pdf-val">{{ report.vehicle.color }} ({{ report.vehicle.display_year }})</span>
+                    </div>
+                    <div class="pdf-info-box third-width">
+                        <span class="pdf-label">Chassis Number</span>
+                        <span class="pdf-val">{{ report.vehicle.display_chassis_number }}</span>
+                    </div>
+                    <div class="pdf-info-box third-width">
+                        <span class="pdf-label">Engine Number</span>
+                        <span class="pdf-val">{{ report.vehicle.display_engine_number }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exact Theft Location Section (NO LIVE MAP, ONLY LOCATION) -->
+            <div class="pdf-section">
+                <div class="pdf-section-heading">📍 Theft Location & Coordinates (Live Map Excluded)</div>
+                <div class="pdf-location-highlight">
+                    <span class="pdf-label">Reported Theft Address / Location</span>
+                    <div class="pdf-val" style="margin-top: 4px;">{{ report.theft_location }}</div>
+                </div>
+
+                <div class="pdf-info-row">
+                    <div class="pdf-info-box">
+                        <span class="pdf-label">GPS Latitude</span>
+                        <span class="pdf-val">
+                            {% if report.latitude %}
+                            {{ report.latitude }}
+                            {% else %}
+                            Not Available
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <div class="pdf-info-box">
+                        <span class="pdf-label">GPS Longitude</span>
+                        <span class="pdf-val">
+                            {% if report.longitude %}
+                            {{ report.longitude }}
+                            {% else %}
+                            Not Available
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+                {% if report.latitude and report.longitude %}
+                <div class="pdf-info-row">
+                    <div class="pdf-info-box full-width">
+                        <span class="pdf-label">Exact Geolocation Coordinates</span>
+                        <span class="pdf-val" style="font-family: monospace;">{{ report.latitude }}, {{ report.longitude }}</span>
+                        <div style="font-size: 12.5px; color: #334155; margin-top: 3px;">✓ Geolocation coordinates successfully verified on system record</div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Incident Details Section -->
+            <div class="pdf-section">
+                <div class="pdf-section-heading">🚨 Incident Details</div>
+                <div class="pdf-info-row">
+                    <div class="pdf-info-box">
+                        <span class="pdf-label">Reported By</span>
+                        <span class="pdf-val">{{ report.reported_by.username }}</span>
+                    </div>
+                    <div class="pdf-info-box">
+                        <span class="pdf-label">Theft Date</span>
+                        <span class="pdf-val">{{ report.theft_date }}</span>
+                    </div>
+                </div>
+                <div class="pdf-info-row">
+                    <div class="pdf-info-box">
+                        <span class="pdf-label">Report Logged Date</span>
+                        <span class="pdf-val">{{ report.created_at|date:"F d, Y, h:i A" }}</span>
+                    </div>
+                    <div class="pdf-info-box">
+                        <span class="pdf-label">Last Updated Date</span>
+                        <span class="pdf-val">{{ report.updated_at|date:"F d, Y, h:i A" }}</span>
+                    </div>
+                </div>
+                <div class="pdf-info-row">
+                    <div class="pdf-info-box full-width">
+                        <span class="pdf-label">Incident Description</span>
+                        <div class="pdf-val" style="font-weight: 400; line-height: 1.5; margin-top: 4px; white-space: pre-line;">{{ report.description }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Case Investigation & Station Remarks Section -->
+            <div class="pdf-section">
+                <div class="pdf-section-heading">👮 Case Investigation Assignment &amp; Station Remarks</div>
+                <div class="pdf-info-row">
+                    <div class="pdf-info-box">
+                        <span class="pdf-label">Assigned Investigating Officer</span>
+                        <span class="pdf-val">
+                            {% if report.investigating_officer_name %}
+                                {{ report.investigating_officer_name }}{% if report.investigating_officer_designation %} ({{ report.investigating_officer_designation }}){% endif %}
+                            {% else %}
+                                Not Yet Assigned
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="pdf-info-box">
+                        <span class="pdf-label">Current Verification Status</span>
+                        <span class="pdf-val pdf-status-sync">{{ report.status }}</span>
+                    </div>
+                </div>
+                <div class="pdf-info-row">
+                    <div class="pdf-info-box full-width">
+                        <span class="pdf-label">Police Station Remarks &amp; Findings</span>
+                        <div id="pdf-remarks-sync" class="pdf-val" style="font-weight: 400; line-height: 1.5; margin-top: 4px; white-space: pre-line;">{% if report.officer_remarks %}{{ report.officer_remarks }}{% else %}No station remarks entered.{% endif %}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vehicle Photo Section -->
+            <div class="pdf-section">
+                <div class="pdf-section-heading">📷 Registered Vehicle Photograph</div>
+                {% if report.vehicle_image %}
+                <div class="pdf-img-preview">
+                    <img src="{{ report.vehicle_image.url }}" alt="Vehicle Image">
+                </div>
+                {% else %}
+                <div class="pdf-info-box full-width" style="text-align: center; color: #64748b; padding: 15px;">
+                    No registered vehicle photograph uploaded on file.
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Supporting Document Information Section -->
+            <div class="pdf-section" style="margin-bottom: 15px;">
+                <div class="pdf-section-heading">📎 Supporting Documents & Evidence</div>
+                {% if report.document %}
+                <div class="pdf-info-box full-width">
+                    <span class="pdf-label">Attached Document Reference</span>
+                    <span class="pdf-val">📄 Uploaded Document on Record: {{ report.document.name }}</span>
+                    <div style="font-size: 12.5px; color: #334155; margin-top: 4px;">✓ Supporting ownership/identification
+                        document verified on digital dossier</div>
+                </div>
+                {% else %}
+                <div class="pdf-info-box full-width">
+                    <span class="pdf-label">Attached Document Reference</span>
+                    <span class="pdf-val" style="color: #64748b;">No external supporting documents attached to this
+                        report.</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Official Sign-off & Verification -->
+            <div class="pdf-sign-row">
+                <div class="pdf-sign-col">
+                    <div class="pdf-sign-underline"></div>
+                    <div class="pdf-label">Investigating Officer Signature</div>
+                    <div style="font-size: 12.5px; color: #475569; margin-top: 2px; font-weight: 600;">
+                        {% if report.assigned_officer %}
+                            {{ report.assigned_officer.get_full_name|default:report.assigned_officer.username }}
+                        {% elif request.user.is_authenticated %}
+                            {{ request.user.get_full_name|default:request.user.username }}
+                        {% else %}
+                            Authorized Officer
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="pdf-sign-col" style="width: 140px;">
+                    <div
+                        style="width: 70px; height: 70px; border: 1.5px dashed #475569; background-color: #ffffff; border-radius: 50%; margin: 0 auto 6px auto; display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 700; color: #334155; text-transform: uppercase;">
+                        Official Seal
+                    </div>
+                    <div class="pdf-label">Verification Stamp</div>
+                </div>
+                <div class="pdf-sign-col">
+                    <div class="pdf-sign-underline"></div>
+                    <div class="pdf-label">Date of Verification / Endorsement</div>
+                </div>
+            </div>
+
+            <div class="pdf-footer-caption">
+                This document is an electronically authenticated record generated from the Stolen Vehicle Reporting
+                System. Any unauthorized alteration or reproduction is strictly prohibited.
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Dedicated A4 FIR Print Template (Used when clicking "Print Report") -->
+    <div id="firPrintWrapper">
+        <div class="fir-print-page">
+            <div class="fir-print-title">FIRST INFORMATION REPORT (FIR)</div>
+            <div class="fir-print-sub">(Under Section 173 BNSS / Section 154 CrPC)</div>
+            {% if not report.is_official_fir_available %}
+            <div class="fir-print-provisional">PROVISIONAL PORTAL RECORD - NOT AN OFFICIAL POLICE FIR UNTIL OFFICIALLY REGISTERED</div>
+            {% endif %}
+            <hr class="fir-print-divider">
+
+            <div class="fir-row">
+                <div class="fir-field">
+                    <span class="fir-field-label">1. District:</span>
+                    <span class="fir-field-value">{% if report.district %}{{ report.district }}{% elif report.detected_district %}{{ report.detected_district }}{% elif report.assigned_police_station %}{{ report.assigned_police_station.district }}{% else %}Not Specified{% endif %}</span>
+                </div>
+                <div class="fir-field">
+                    <span class="fir-field-label">Police Station:</span>
+                    <span class="fir-field-value">{% if report.police_station %}{{ report.police_station }}{% elif report.detected_police_station %}{{ report.detected_police_station }}{% elif report.assigned_police_station %}{{ report.assigned_police_station.name }}{% else %}Not Specified{% endif %}</span>
+                </div>
+            </div>
+
+            <div class="fir-row">
+                <div class="fir-field" style="flex: 0.6;">
+                    <span class="fir-field-label">Year:</span>
+                    <span class="fir-field-value">{% if report.is_official_fir_available and report.fir_registered_at %}{{ report.fir_registered_at|date:"Y" }}{% elif report.theft_date %}{{ report.theft_date|date:"Y" }}{% else %}{{ report.created_at|date:"Y" }}{% endif %}</span>
+                </div>
+                <div class="fir-field" style="flex: 1.2;">
+                    <span class="fir-field-label">FIR No.:</span>
+                    <span class="fir-field-value">{% if report.is_official_fir_available and report.fir_number %}{{ report.fir_number }}{% else %}NOT REGISTERED{% endif %}</span>
+                </div>
+                <div class="fir-field" style="flex: 1.2;">
+                    <span class="fir-field-label">Date &amp; Time of FIR:</span>
+                    <span class="fir-field-value">{% if report.is_official_fir_available and report.fir_registered_at %}{{ report.fir_registered_at|date:"d/m/Y h:i A" }}{% else %}Pending Official Registration{% endif %}</span>
+                </div>
+            </div>
+
+            <div class="fir-row">
+                <div class="fir-field">
+                    <span class="fir-field-label">Portal Ref. No.:</span>
+                    <span class="fir-field-value">{{ report.report_reference_number|default:"Pending" }}</span>
+                </div>
+                <div class="fir-field">
+                    <span class="fir-field-label">Verification Ref. No.:</span>
+                    <span class="fir-field-value">{{ report.verification_reference_number|default:"Pending Verification" }}</span>
+                </div>
+            </div>
+
+            <div class="fir-row">
+                <div class="fir-field">
+                    <span class="fir-field-label">2. Act(s) and Section(s):</span>
+                    <span class="fir-field-value">{{ report.acts_and_sections|default:"BNS Section 303(2) / IPC Section 379 (Theft)" }}</span>
+                </div>
+            </div>
+
+            <div class="fir-row">
+                <div class="fir-field">
+                    <span class="fir-field-label">3. Occurrence of offence — Day / Date / Time:</span>
+                    <span class="fir-field-value">{% if report.theft_date %}{{ report.theft_date|date:"l, d/m/Y" }} | {% endif %}{{ report.occurrence_time|default:"Time Not Specified" }}</span>
+                </div>
+            </div>
+
+            <div class="fir-row">
+                <div class="fir-field">
+                    <span class="fir-field-label">4. Place of occurrence (address, distance from PS):</span>
+                    <span class="fir-field-value">{{ report.theft_location|default:"Not Specified" }}{% if report.latitude and report.longitude %} (GPS: {{ report.latitude }}, {{ report.longitude }}){% endif %}</span>
+                </div>
+            </div>
+
+            <hr class="fir-print-subdivider">
+
+            <div class="fir-box-label" style="margin-top: 4px;">5. Complainant / Informant details</div>
+            <div class="fir-row fir-indent">
+                <div class="fir-field">
+                    <span class="fir-field-label">Name:</span>
+                    <span class="fir-field-value">{{ report.reported_by.get_full_name|default:report.reported_by.username }}</span>
+                </div>
+            </div>
+            <div class="fir-row fir-indent">
+                <div class="fir-field">
+                    <span class="fir-field-label">Father's / Husband's name:</span>
+                    <span class="fir-field-value">{{ report.complainant_guardian_name|default:"Not Specified" }}</span>
+                </div>
+            </div>
+            <div class="fir-row fir-indent">
+                <div class="fir-field">
+                    <span class="fir-field-label">Address:</span>
+                    <span class="fir-field-value">{% if report.complainant_address %}{{ report.complainant_address }}{% elif report.reported_by.profile.address %}{{ report.reported_by.profile.address }}{% else %}Not Specified{% endif %}</span>
+                </div>
+            </div>
+            <div class="fir-row fir-indent">
+                <div class="fir-field">
+                    <span class="fir-field-label">Phone / Email:</span>
+                    <span class="fir-field-value">{% if report.complainant_mobile %}{{ report.complainant_mobile }}{% elif report.reported_by.profile.phone_number %}{{ report.reported_by.profile.phone_number }}{% endif %}{% if report.complainant_mobile or report.reported_by.profile.phone_number %}{% if report.reported_by.email %} / {% endif %}{% endif %}{{ report.reported_by.email|default:"" }}</span>
+                </div>
+            </div>
+
+            <div class="fir-row">
+                <div class="fir-field">
+                    <span class="fir-field-label">6. Details of known / suspected / unknown accused:</span>
+                    <span class="fir-field-value">{{ report.accused_details|default:"Unknown" }}</span>
+                </div>
+            </div>
+
+            <div class="fir-row">
+                <div class="fir-field">
+                    <span class="fir-field-label">7. Particulars of properties stolen / involved (if any):</span>
+                    <span class="fir-field-value">{{ report.vehicle.vehicle_type|default:"Vehicle" }} - {{ report.vehicle.display_make_model }}{% if report.vehicle.year %} ({{ report.vehicle.year }}){% endif %}, Color: {{ report.vehicle.color }}, Reg. No.: {{ report.vehicle.registration_number }}, Chassis Number: {{ report.vehicle.display_chassis_number }}, Engine Number: {{ report.vehicle.display_engine_number }}</span>
+                </div>
+            </div>
+
+            <div class="fir-box-label">8. Brief facts / contents of the First Information:</div>
+            <div class="fir-ruled-box">{{ report.description|default:"No brief facts provided." }}</div>
+
+            <div class="fir-row">
+                <div class="fir-field">
+                    <span class="fir-field-label">9. Action taken / Officer to whom investigation is assigned:</span>
+                    <span class="fir-field-value">{% if report.action_taken %}{{ report.action_taken }} | {% endif %}{% if report.investigating_officer_name %}Assigned to {{ report.investigating_officer_name }}{% if report.investigating_officer_designation %}, {{ report.investigating_officer_designation }}{% endif %}{% if report.investigating_officer_badge %} (ID: {{ report.investigating_officer_badge }}){% endif %}{% else %}Assigned to {% if report.police_station %}{{ report.police_station }}{% elif report.assigned_police_station %}{{ report.assigned_police_station.name }}{% else %}Police Station{% endif %} | Status: {{ report.status }}{% endif %}{% if report.officer_remarks %} - Station Remarks: {{ report.officer_remarks }}{% endif %}</span>
+                </div>
+            </div>
+
+            <div class="fir-sign-row">
+                <div class="fir-sign-col">
+                    <div class="fir-sign-line">Signature / thumb impression of informant</div>
+                </div>
+                <div class="fir-sign-col">
+                    <div class="fir-sign-line">Signature of officer in charge</div>
+                    <div class="fir-sign-io">Investigating Officer: {% if report.investigating_officer_name %}{{ report.investigating_officer_name }}{% if report.investigating_officer_designation %} ({{ report.investigating_officer_designation }}){% endif %}{% else %}Not Yet Assigned{% endif %}</div>
+                </div>
+            </div>
+
+            <hr class="fir-print-subdivider">
+            <div class="fir-box-label">Additional Information / Investigation Notes</div>
+            <div class="fir-ruled-box" style="min-height: 95px;">{{ report.additional_fir_notes|default:"" }}</div>
+
+            <div class="fir-footer">
+                <span>Portal Ref: {{ report.report_reference_number|default:"Pending" }} | Verification Ref: {{ report.verification_reference_number|default:"Pending Verification" }}</span>
+                <span>Official FIR Print Layout</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet & MapLibre JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"></script>
+    <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
+
+    <!-- html2pdf Library (CDN with local static fallback) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        if (typeof html2pdf === "undefined") {
+            document.write('<script src="{% static "js/html2pdf.bundle.min.js" %}"><\/script>');
+        }
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var latStr = "{{ report.latitude|default:'' }}";
+            var lngStr = "{{ report.longitude|default:'' }}";
+            var locAddr = "{{ report.theft_location|escapejs }}";
+
+            if (latStr && lngStr) {
+                var latitude = parseFloat(latStr);
+                var longitude = parseFloat(lngStr);
+
+                var locationMap = L.map("locationMap").setView([latitude, longitude], 17);
+
+                L.maplibreGL({
+                    style: "https://tiles.openfreemap.org/styles/liberty"
+                }).addTo(locationMap);
+
+                var locationMarker = L.marker([latitude, longitude]).addTo(locationMap);
+
+                locationMarker.bindPopup(
+                    "<b>Reported Theft Location</b><br>" +
+                    "Address: " + locAddr + "<br>" +
+                    "Latitude: " + latitude.toFixed(7) + "<br>" +
+                    "Longitude: " + longitude.toFixed(7)
+                );
+
+                setTimeout(function () {
+                    locationMap.invalidateSize();
+                }, 200);
+                window.addEventListener("resize", function () {
+                    locationMap.invalidateSize();
+                });
+            }
+        });
+
+        // Synchronize live status & remarks to PDF layout before export
+        function syncPdfValues() {
+            var statusSelect = document.getElementById("status");
+            var remarksTextarea = document.getElementById("officer_remarks");
+
+            if (statusSelect) {
+                var currentStatus = statusSelect.value;
+                var pdfStatusBadges = document.querySelectorAll(".pdf-status-sync");
+                pdfStatusBadges.forEach(function (badge) {
+                    badge.textContent = currentStatus;
+                    // Keep badge styling updated
+                    var statusClass = "status-default";
+                    if (currentStatus === "Pending") statusClass = "status-pending";
+                    else if (currentStatus === "Under Verification") statusClass = "status-under-verification";
+                    else if (currentStatus === "Verified") statusClass = "status-verified";
+                    else if (currentStatus === "Recovery Requested") statusClass = "status-recovery-requested";
+                    else if (currentStatus === "Recovered") statusClass = "status-recovered";
+                    else if (currentStatus === "Rejected") statusClass = "status-rejected";
+
+                    badge.className = "status-badge pdf-status-sync " + statusClass;
+                });
+            }
+
+            if (remarksTextarea) {
+                var remarksVal = remarksTextarea.value.trim();
+                var pdfRemarks = document.getElementById("pdf-remarks-sync");
+                if (pdfRemarks) {
+                    pdfRemarks.textContent = remarksVal || "No station remarks entered.";
+                }
+            }
+
+            var genDateEl = document.getElementById("pdf-generated-date");
+            if (genDateEl) {
+                var now = new Date();
+                genDateEl.textContent = now.toLocaleDateString(undefined, {
+                    year: 'numeric', month: 'short', day: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                });
+            }
+        }
+
+        // Download official A4 PDF directly from server
+        function downloadReportPDF() {
+            var btnText = document.getElementById("downloadBtnText");
+            var secBtnText = document.getElementById("downloadSecBtnText");
+            if (btnText) btnText.textContent = "Downloading...";
+            if (secBtnText) secBtnText.textContent = "Downloading...";
+            window.location.href = "{% url 'officer_report_pdf' report.id %}?download=1";
+            setTimeout(function () {
+                if (btnText) btnText.textContent = "Download PDF Report";
+                if (secBtnText) secBtnText.textContent = "Download PDF Report";
+            }, 2000);
+        }
+
+        // Print official A4 dossier (full color) using browser print engine
+        function printReportDocument() {
+            syncPdfValues();
+            document.body.classList.remove("printing-fir");
+            document.body.classList.add("printing-dossier");
+            window.print();
+        }
+
+        // Print A4 First Information Report (FIR) when clicking "Print Report"
+        function printFirReport() {
+            document.body.classList.remove("printing-dossier");
+            document.body.classList.add("printing-fir");
+            window.print();
+        }
+
+        window.addEventListener("afterprint", function () {
+            document.body.classList.remove("printing-fir");
+            document.body.classList.remove("printing-dossier");
+        });
+    </script>
+
+    {% include "vehicles/_vehicle_image_zoom_modal.html" %}
+
+</body>
+
+</html>
