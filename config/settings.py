@@ -1,5 +1,6 @@
 from pathlib import Path
 import os
+<<<<<<< HEAD
 from dotenv import load_dotenv
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -7,12 +8,21 @@ load_dotenv(BASE_DIR / '.env')
 GOOGLE_GEOCODING_API_KEY = os.environ.get("GOOGLE_GEOCODING_API_KEY")
 VEHICLE_LOOKUP_API_URL = os.environ.get("VEHICLE_LOOKUP_API_URL", "")
 VEHICLE_LOOKUP_API_KEY = os.environ.get("VEHICLE_LOOKUP_API_KEY", "")
+=======
+# Build paths inside the project like this: BASE_DIR / 'subdir'.
+BASE_DIR = Path(__file__).resolve().parent.parent
+GOOGLE_GEOCODING_API_KEY = os.environ.get("GOOGLE_GEOCODING_API_KEY")
+>>>>>>> d0afe44a9b289cdeadb6bbb7fb45e9ba7022b1dc
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
+<<<<<<< HEAD
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "django-insecure-change-this-key-before-deployment")
+=======
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "django-insecure-change-this-for-local-development")
+>>>>>>> d0afe44a9b289cdeadb6bbb7fb45e9ba7022b1dc
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() == "true"
@@ -66,6 +76,7 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
 DATABASES = {
+<<<<<<< HEAD
     'default': {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': os.environ.get('DB_NAME', 'stolen_vehicle_db'),
@@ -73,6 +84,15 @@ DATABASES = {
         'PASSWORD': os.environ.get('DB_PASSWORD', ''),
         'HOST': os.environ.get('DB_HOST', 'localhost'),
         'PORT': os.environ.get('DB_PORT', '3306'),
+=======
+    "default": {
+        "ENGINE": "django.db.backends.mysql",
+        "NAME": os.environ.get("MYSQL_DATABASE", "stolen_vehicle_db"),
+        "USER": os.environ.get("MYSQL_USER", "root"),
+        "PASSWORD": os.environ.get("MYSQL_PASSWORD", ""),
+        "HOST": os.environ.get("MYSQL_HOST", "localhost"),
+        "PORT": os.environ.get("MYSQL_PORT", "3306"),
+>>>>>>> d0afe44a9b289cdeadb6bbb7fb45e9ba7022b1dc
     }
 }
 

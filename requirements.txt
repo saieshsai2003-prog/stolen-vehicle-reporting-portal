@@ -2,4 +2,7 @@ Django>=5.2,<5.3
 mysqlclient>=2.2
 Pillow>=10.0
 reportlab>=4.0
+<<<<<<< HEAD
 python-dotenv>=1.0
+=======
+>>>>>>> d0afe44a9b289cdeadb6bbb7fb45e9ba7022b1dc

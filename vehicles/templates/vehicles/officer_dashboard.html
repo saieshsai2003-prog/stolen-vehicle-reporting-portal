@@ -3,7 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<<<<<<< HEAD
     <title>Police Station Dashboard</title>
+=======
+    <title>Officer Control Panel</title>
+>>>>>>> d0afe44a9b289cdeadb6bbb7fb45e9ba7022b1dc
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -22,6 +26,7 @@
             position: fixed; top: 0; left: 0; bottom: 0; z-index: 100;
         }
         .sidebar-logo { padding: 28px 24px 20px; border-bottom: 1px solid #1f2937; }
+<<<<<<< HEAD
         .sidebar-logo h2 { font-size: 22px; font-weight: 800; color: white; display: flex; align-items: center; gap: 10px; }
         .sidebar-logo p { color: #6b7280; font-size: 13.5px; margin-top: 4px; padding-left: 34px; }
         .sidebar-nav { flex: 1; padding: 20px 14px; display: flex; flex-direction: column; gap: 6px; }
@@ -29,10 +34,20 @@
         .nav-item {
             display: flex; align-items: center; gap: 12px; padding: 11px 14px;
             border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 15.5px;
+=======
+        .sidebar-logo h2 { font-size: 20px; font-weight: 800; color: white; display: flex; align-items: center; gap: 10px; }
+        .sidebar-logo p { color: #6b7280; font-size: 12px; margin-top: 4px; padding-left: 34px; }
+        .sidebar-nav { flex: 1; padding: 20px 14px; display: flex; flex-direction: column; gap: 6px; }
+        .nav-label { font-size: 10px; font-weight: 700; color: #4b5563; text-transform: uppercase; letter-spacing: 1px; padding: 10px 10px 6px; }
+        .nav-item {
+            display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+            border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px;
+>>>>>>> d0afe44a9b289cdeadb6bbb7fb45e9ba7022b1dc
             color: #9ca3af; transition: all 0.2s ease;
         }
         .nav-item:hover { background: #1f2937; color: white; }
         .nav-item.active { background: #1d4ed8; color: white; }
+<<<<<<< HEAD
         .nav-item .icon { font-size: 19px; width: 22px; text-align: center; }
         .sidebar-footer { padding: 16px 14px; border-top: 1px solid #1f2937; }
         .officer-box { background: #1f2937; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
@@ -41,6 +56,16 @@
         .logout-link {
             display: flex; align-items: center; gap: 12px; padding: 11px 14px;
             border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 15.5px;
+=======
+        .nav-item .icon { font-size: 17px; width: 22px; text-align: center; }
+        .sidebar-footer { padding: 16px 14px; border-top: 1px solid #1f2937; }
+        .officer-box { background: #1f2937; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
+        .officer-box small { color: #6b7280; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 4px; }
+        .officer-box span { color: white; font-weight: 700; font-size: 14px; }
+        .logout-link {
+            display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+            border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px;
+>>>>>>> d0afe44a9b289cdeadb6bbb7fb45e9ba7022b1dc
             color: #f87171; transition: all 0.2s ease;
         }
         .logout-link:hover { background: #450a0a; color: #fca5a5; }
@@ -52,12 +77,21 @@
             display: flex; align-items: center; justify-content: space-between;
             border-bottom: 1px solid #e5e7eb; position: sticky; top: 0; z-index: 50;
         }
+<<<<<<< HEAD
         .topbar h1 { font-size: 26px; font-weight: 800; color: #111827; }
         .topbar p { color: #6b7280; font-size: 14.5px; margin-top: 3px; }
         .status-pill {
             display: flex; align-items: center; gap: 8px;
             background: #f0fdf4; border: 1px solid #bbf7d0;
             padding: 8px 14px; border-radius: 20px; font-size: 14.5px; color: #166534;
+=======
+        .topbar h1 { font-size: 24px; font-weight: 800; color: #111827; }
+        .topbar p { color: #6b7280; font-size: 13px; margin-top: 3px; }
+        .status-pill {
+            display: flex; align-items: center; gap: 8px;
+            background: #f0fdf4; border: 1px solid #bbf7d0;
+            padding: 8px 14px; border-radius: 20px; font-size: 13px; color: #166534;
+>>>>>>> d0afe44a9b289cdeadb6bbb7fb45e9ba7022b1dc
         }
         .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
         .content { padding: 30px 35px; }
@@ -74,8 +108,13 @@
             border: 45px solid rgba(255,255,255,0.04); border-radius: 50%;
             right: -70px; top: -80px;
         }
+<<<<<<< HEAD
         .welcome-panel h2 { font-size: 28px; margin-bottom: 8px; position: relative; z-index: 1; }
         .welcome-panel p { color: #93c5fd; font-size: 15.5px; position: relative; z-index: 1; }
+=======
+        .welcome-panel h2 { font-size: 26px; margin-bottom: 8px; position: relative; z-index: 1; }
+        .welcome-panel p { color: #93c5fd; font-size: 14px; position: relative; z-index: 1; }
+>>>>>>> d0afe44a9b289cdeadb6bbb7fb45e9ba7022b1dc
         .welcome-user { color: #60a5fa; font-weight: 800; }
 
         /* ======= STATS ======= */
@@ -85,31 +124,54 @@
             padding: 22px; display: flex; align-items: center; gap: 15px; transition: 0.2s;
         }
         .stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(15,23,42,0.08); }
+<<<<<<< HEAD
         .stat-icon { width: 52px; height: 52px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 26px; }
         .blue { background: #dbeafe; }
         .orange { background: #ffedd5; }
         .green { background: #dcfce7; }
         .stat-info span { display: block; color: #6b7280; font-size: 13.5px; margin-bottom: 4px; }
         .stat-info strong { color: #111827; font-size: 20px; }
+=======
+        .stat-icon { width: 52px; height: 52px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+        .blue { background: #dbeafe; }
+        .orange { background: #ffedd5; }
+        .green { background: #dcfce7; }
+        .stat-info span { display: block; color: #6b7280; font-size: 12px; margin-bottom: 4px; }
+        .stat-info strong { color: #111827; font-size: 18px; }
+>>>>>>> d0afe44a9b289cdeadb6bbb7fb45e9ba7022b1dc
 
         /* ======= CONTENT GRID ======= */
         .content-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 22px; }
         .panel { background: white; border: 1px solid #e5e7eb; border-radius: 14px; padding: 25px; }
         .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+<<<<<<< HEAD
         .panel-header h3 { color: #111827; font-size: 20px; font-weight: 700; }
         .panel-header span { color: #9ca3af; font-size: 13.5px; }
+=======
+        .panel-header h3 { color: #111827; font-size: 18px; font-weight: 700; }
+        .panel-header span { color: #9ca3af; font-size: 12px; }
+>>>>>>> d0afe44a9b289cdeadb6bbb7fb45e9ba7022b1dc
 
         /* ======= REPORT MANAGEMENT ======= */
         .report-management {
             border: 1px solid #bfdbfe; background: linear-gradient(135deg, #eff6ff, #f8fbff);
             border-radius: 11px; padding: 22px;
         }
+<<<<<<< HEAD
         .report-management h4 { color: #111827; font-size: 17.5px; margin-bottom: 8px; }
         .report-management p { color: #6b7280; font-size: 14.5px; line-height: 1.6; margin-bottom: 18px; }
         .view-reports {
             display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
             background: #1d4ed8; color: white; padding: 11px 18px;
             border-radius: 7px; font-size: 14.5px; font-weight: 600; transition: 0.2s;
+=======
+        .report-management h4 { color: #111827; font-size: 16px; margin-bottom: 8px; }
+        .report-management p { color: #6b7280; font-size: 13px; line-height: 1.6; margin-bottom: 18px; }
+        .view-reports {
+            display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+            background: #1d4ed8; color: white; padding: 11px 18px;
+            border-radius: 7px; font-size: 13px; font-weight: 600; transition: 0.2s;
+>>>>>>> d0afe44a9b289cdeadb6bbb7fb45e9ba7022b1dc
         }
         .view-reports:hover { background: #1e40af; }
 
@@ -119,12 +181,21 @@
         .responsibility:nth-child(1) { background: #eff6ff; border-color: #bfdbfe; }
         .responsibility:nth-child(2) { background: #f5f3ff; border-color: #ddd6fe; }
         .responsibility:nth-child(3) { background: #ecfdf5; border-color: #a7f3d0; }
+<<<<<<< HEAD
         .responsibility-icon { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; font-size: 17.5px; }
         .responsibility:nth-child(1) .responsibility-icon { background: #dbeafe; }
         .responsibility:nth-child(2) .responsibility-icon { background: #ddd6fe; }
         .responsibility:nth-child(3) .responsibility-icon { background: #bbf7d0; }
         .responsibility strong { display: block; color: #334155; font-size: 13.5px; margin-bottom: 6px; }
         .responsibility span { color: #64748b; font-size: 12.5px; line-height: 1.5; }
+=======
+        .responsibility-icon { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; font-size: 16px; }
+        .responsibility:nth-child(1) .responsibility-icon { background: #dbeafe; }
+        .responsibility:nth-child(2) .responsibility-icon { background: #ddd6fe; }
+        .responsibility:nth-child(3) .responsibility-icon { background: #bbf7d0; }
+        .responsibility strong { display: block; color: #334155; font-size: 12px; margin-bottom: 6px; }
+        .responsibility span { color: #64748b; font-size: 11px; line-height: 1.5; }
+>>>>>>> d0afe44a9b289cdeadb6bbb7fb45e9ba7022b1dc
 
         /* ======= QUICK ACTIONS ======= */
         .quick-action { display: flex; align-items: center; gap: 13px; padding: 15px; border-radius: 10px; margin-bottom: 10px; border: 1px solid; }
@@ -132,24 +203,40 @@
         .quick-action:nth-child(3) { background: #f5f3ff; border-color: #ddd6fe; }
         .quick-action:nth-child(4) { background: #ecfdf5; border-color: #a7f3d0; }
         .quick-action:nth-child(5) { background: #f5f3ff; border-color: #ddd6fe; }
+<<<<<<< HEAD
         .quick-icon { width: 42px; height: 42px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+=======
+        .quick-icon { width: 42px; height: 42px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+>>>>>>> d0afe44a9b289cdeadb6bbb7fb45e9ba7022b1dc
         .quick-action:nth-child(2) .quick-icon { background: #dbeafe; }
         .quick-action:nth-child(3) .quick-icon { background: #ddd6fe; }
         .quick-action:nth-child(4) .quick-icon { background: #bbf7d0; }
         .quick-action:nth-child(5) .quick-icon { background: #ddd6fe; }
+<<<<<<< HEAD
         .quick-action strong { display: block; color: #334155; font-size: 14.5px; margin-bottom: 3px; }
         .quick-action span { color: #64748b; font-size: 12.5px; }
 
         .footer { margin-top: 30px; text-align: center; color: #9ca3af; font-size: 13.5px; }
     </style>
     {% include "vehicles/_theme_assets.html" %}
+=======
+        .quick-action strong { display: block; color: #334155; font-size: 13px; margin-bottom: 3px; }
+        .quick-action span { color: #64748b; font-size: 11px; }
+
+        .footer { margin-top: 30px; text-align: center; color: #9ca3af; font-size: 12px; }
+    </style>
+>>>>>>> d0afe44a9b289cdeadb6bbb7fb45e9ba7022b1dc
 </head>
 <body>
 
     <!-- SIDEBAR -->
     <div class="sidebar">
         <div class="sidebar-logo">
+<<<<<<< HEAD
             <h2>🛡️ Police Station Portal</h2>
+=======
+            <h2>🛡️ Officer Portal</h2>
+>>>>>>> d0afe44a9b289cdeadb6bbb7fb45e9ba7022b1dc
             <p>Stolen Vehicle System</p>
         </div>
         <nav class="sidebar-nav">
@@ -159,11 +246,19 @@
             </a>
             <div class="nav-label" style="margin-top:8px;">Reports</div>
             <a href="{% url 'officer_reports' %}" class="nav-item">
+<<<<<<< HEAD
                 <span class="icon">📋</span> Police Station Reports
             </a>
             <div class="nav-label" style="margin-top:8px;">Account</div>
             <a href="{% url 'officer_profile' %}" class="nav-item">
                 <span class="icon">🏛️</span> Police Station Profile
+=======
+                <span class="icon">📋</span> Assigned Reports
+            </a>
+            <div class="nav-label" style="margin-top:8px;">Account</div>
+            <a href="{% url 'officer_profile' %}" class="nav-item">
+                <span class="icon">👤</span> My Profile
+>>>>>>> d0afe44a9b289cdeadb6bbb7fb45e9ba7022b1dc
             </a>
         </nav>
         <div class="sidebar-footer">
@@ -171,7 +266,10 @@
                 <small>Logged in as</small>
                 <span>{{ user.username }}</span>
             </div>
+<<<<<<< HEAD
             {% include "vehicles/_theme_toggle_btn.html" %}
+=======
+>>>>>>> d0afe44a9b289cdeadb6bbb7fb45e9ba7022b1dc
             <a href="{% url 'logout' %}" class="logout-link">
                 <span class="icon">🚪</span> Logout
             </a>
@@ -182,11 +280,19 @@
     <div class="main">
         <div class="topbar">
             <div>
+<<<<<<< HEAD
                 <h1>Police Station Dashboard</h1>
                 <p>Manage and verify stolen vehicle reports allocated to your police station.</p>
             </div>
             <div class="status-pill">
                 <span class="status-dot"></span> Police Station Account Active
+=======
+                <h1>Officer Control Panel</h1>
+                <p>Manage and verify stolen vehicle reports.</p>
+            </div>
+            <div class="status-pill">
+                <span class="status-dot"></span> Officer Account Active
+>>>>>>> d0afe44a9b289cdeadb6bbb7fb45e9ba7022b1dc
             </div>
         </div>
 
@@ -195,6 +301,7 @@
             <!-- WELCOME -->
             <div class="welcome-panel">
                 <h2>Welcome back, <span class="welcome-user">{{ user.username }}</span></h2>
+<<<<<<< HEAD
                 <p>
                     Review assigned vehicle reports and keep the verification process up to date.
                     {% if officer_profile.police_station %}
@@ -204,6 +311,9 @@
                     &nbsp;|&nbsp; <strong>Role:</strong> Station Supervisor
                     {% endif %}
                 </p>
+=======
+                <p>Review assigned vehicle reports and keep the verification process up to date.</p>
+>>>>>>> d0afe44a9b289cdeadb6bbb7fb45e9ba7022b1dc
             </div>
 
             <!-- STATS -->
@@ -225,7 +335,11 @@
                 <div class="stat-card">
                     <div class="stat-icon green">✅</div>
                     <div class="stat-info">
+<<<<<<< HEAD
                         <span>Police Station Status</span>
+=======
+                        <span>Officer Status</span>
+>>>>>>> d0afe44a9b289cdeadb6bbb7fb45e9ba7022b1dc
                         <strong>Online</strong>
                     </div>
                 </div>
@@ -237,6 +351,7 @@
                 <!-- REPORT MANAGEMENT PANEL -->
                 <div class="panel">
                     <div class="panel-header">
+<<<<<<< HEAD
                         <h3>Police Station Report Management</h3>
                         <span>Station Services</span>
                     </div>
@@ -245,6 +360,16 @@
                         <p>Access the reports allocated to your police station. Review vehicle information, examine submitted documents, verify reports, assign investigating officers, and add investigation notes.</p>
                         <a href="{% url 'officer_reports' %}" class="view-reports">
                             📂 View Police Station Reports
+=======
+                        <h3>Report Management</h3>
+                        <span>Officer Services</span>
+                    </div>
+                    <div class="report-management">
+                        <h4>Stolen Vehicle Reports</h4>
+                        <p>Access the reports assigned to you. Review vehicle information, examine submitted documents, verify reports, update their status and add officer remarks.</p>
+                        <a href="{% url 'officer_reports' %}" class="view-reports">
+                            📂 View Stolen Vehicle Reports
+>>>>>>> d0afe44a9b289cdeadb6bbb7fb45e9ba7022b1dc
                         </a>
                     </div>
                     <div class="responsibilities">
@@ -260,8 +385,13 @@
                         </div>
                         <div class="responsibility">
                             <div class="responsibility-icon">✏️</div>
+<<<<<<< HEAD
                             <strong>Assign &amp; Update</strong>
                             <span>Assign investigating officers and update remarks.</span>
+=======
+                            <strong>Update</strong>
+                            <span>Change status and add officer remarks.</span>
+>>>>>>> d0afe44a9b289cdeadb6bbb7fb45e9ba7022b1dc
                         </div>
                     </div>
                 </div>
@@ -275,7 +405,11 @@
                         <div class="quick-icon">📂</div>
                         <div>
                             <strong>View Reports</strong>
+<<<<<<< HEAD
                             <span>Review allocated stolen vehicle reports</span>
+=======
+                            <span>Review assigned stolen vehicle reports</span>
+>>>>>>> d0afe44a9b289cdeadb6bbb7fb45e9ba7022b1dc
                         </div>
                     </div>
                     <div class="quick-action">
@@ -295,14 +429,20 @@
                     <div class="quick-action">
                         <div class="quick-icon">💬</div>
                         <div>
+<<<<<<< HEAD
                             <strong>Investigation &amp; Remarks</strong>
                             <span>Assign investigating officer &amp; notes</span>
+=======
+                            <strong>Officer Remarks</strong>
+                            <span>Add verification observations</span>
+>>>>>>> d0afe44a9b289cdeadb6bbb7fb45e9ba7022b1dc
                         </div>
                     </div>
                 </div>
 
             </div>
             
+<<<<<<< HEAD
             <!-- OFFICER NOTIFICATIONS -->
             {% if officer_notifications %}
             <div class="panel" style="margin-top: 25px; margin-bottom: 25px;">
@@ -379,17 +519,24 @@
                 </div>
             </div>
 
+=======
+>>>>>>> d0afe44a9b289cdeadb6bbb7fb45e9ba7022b1dc
             <!-- USER MESSAGES -->
             <div class="panel" style="margin-top: 25px;">
                 <div class="panel-header">
                     <h3>Messages from Users</h3>
+<<<<<<< HEAD
                     <span>Regarding Police Station Reports</span>
+=======
+                    <span>Regarding Assigned Reports</span>
+>>>>>>> d0afe44a9b289cdeadb6bbb7fb45e9ba7022b1dc
                 </div>
                 
                 <div style="display: flex; flex-direction: column; gap: 15px;">
                     {% for msg in user_messages %}
                     <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #1769d1; border-radius: 8px; padding: 18px;">
                         <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+<<<<<<< HEAD
                             <h4 style="color: #0f172a; font-size: 16.5px;">Vehicle: {{ msg.report.vehicle.make }} {{ msg.report.vehicle.model }} ({{ msg.report.vehicle.registration_number }})</h4>
                             <span style="color: #64748b; font-size: 13.5px;">{{ msg.created_at|date:"M d, Y H:i" }}</span>
                         </div>
@@ -401,11 +548,28 @@
                         </div>
                         
                         <p style="color: #334155; font-size: 15.5px; line-height: 1.5; background: white; padding: 12px; border-radius: 6px; border: 1px solid #e2e8f0;">
+=======
+                            <h4 style="color: #0f172a; font-size: 15px;">Vehicle: {{ msg.report.vehicle.make }} {{ msg.report.vehicle.model }} ({{ msg.report.vehicle.registration_number }})</h4>
+                            <span style="color: #64748b; font-size: 12px;">{{ msg.created_at|date:"M d, Y H:i" }}</span>
+                        </div>
+                        
+                        <div style="margin-bottom: 12px; display: flex; gap: 15px;">
+                            <span style="font-size: 13px; color: #475569;"><strong>Sender:</strong> {{ msg.sender.username }}</span>
+                            <span style="font-size: 13px; color: #475569;"><strong>Color:</strong> {{ msg.report.vehicle.color }}</span>
+                            <span style="font-size: 13px; color: #475569;"><strong>Location:</strong> {{ msg.report.theft_location }}</span>
+                        </div>
+                        
+                        <p style="color: #334155; font-size: 14px; line-height: 1.5; background: white; padding: 12px; border-radius: 6px; border: 1px solid #e2e8f0;">
+>>>>>>> d0afe44a9b289cdeadb6bbb7fb45e9ba7022b1dc
                             {{ msg.message }}
                         </p>
                         
                         <div style="margin-top: 12px; text-align: right;">
+<<<<<<< HEAD
                             <a href="{% url 'officer_report_detail' msg.report.id %}" style="text-decoration: none; font-size: 14.5px; color: #1769d1; font-weight: 600;">
+=======
+                            <a href="{% url 'officer_report_detail' msg.report.id %}" style="text-decoration: none; font-size: 13px; color: #1769d1; font-weight: 600;">
+>>>>>>> d0afe44a9b289cdeadb6bbb7fb45e9ba7022b1dc
                                 View Report Details →
                             </a>
                         </div>

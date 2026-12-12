@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import tempfile
 from django.contrib.auth.models import Group, User
 from django.core.exceptions import ValidationError
@@ -1694,3 +1695,8 @@ class KannurJurisdictionRealDataTests(TestCase):
         }, follow=True)
         self.assertContains(dup_resp, "already assigned to another police station")
         self.assertFalse(PoliceStation.objects.filter(name="Duplicate Code Test Station").exists())
+=======
+from django.test import TestCase
+
+# Create your tests here.
+>>>>>>> d0afe44a9b289cdeadb6bbb7fb45e9ba7022b1dc
